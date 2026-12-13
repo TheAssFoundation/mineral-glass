@@ -20,6 +20,7 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${ECM_MODULE_PATH} ${ECM_KDE_MODULE_D
 
 option(GLASS_WAYLAND "Build the KWin Wayland effect if available." ON)
 option(GLASS_X11 "Build the KWin X11 effect if available." ON)
+option(MINERALGL_PACKAGE_MANAGED "Leave updates to the package manager." OFF)
 
 include(FeatureSummary)
 include(KDEInstallDirs)
@@ -136,6 +137,22 @@ endif()
 message(STATUS "Mineral Glass: KWin ${KWin_VERSION} (6.7 Wayland ABI=${GLASS_KWIN_67_WAYLAND}; X11 ABI=legacy; 6.8 drawWindow: Wayland=${GLASS_KWIN_68_WAYLAND} X11=${GLASS_KWIN_68_X11})")
 
 find_package(KDecoration3 REQUIRED)
+
+if(MINERALGL_PACKAGE_MANAGED)
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/package-managed"
+        "Update Mineral Glass with your package manager.\n")
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/package-managed"
+        DESTINATION "${KDE_INSTALL_DATADIR}/mineral-glass")
+else()
+    # Also protects against an older updater that builds this source but
+    # still runs a stored copy of install.sh.
+    install(CODE "
+        if(\"\$ENV{DESTDIR}\" STREQUAL \"\" AND
+           EXISTS \"\${CMAKE_INSTALL_PREFIX}/${KDE_INSTALL_DATADIR}/mineral-glass/package-managed\")
+            message(FATAL_ERROR \"Mineral Glass is package-managed; update it with your package manager.\")
+        endif()
+    ")
+endif()
 
 add_subdirectory(effect)
 add_subdirectory(widgets)

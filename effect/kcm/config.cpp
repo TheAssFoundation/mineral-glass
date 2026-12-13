@@ -316,10 +316,12 @@ void LiquidGlassEffectConfig::setupShaderControls(QVBoxLayout *layout, QWidget *
     m_matchScheme->setToolTip(i18n("The glass cannot recolor text drawn by panels and applications. When you apply a light material such as Milky OpalGL, switch the desktop to a light color scheme so that text turns dark; switch to a dark scheme for a dark material. Materials without a fixed lightness leave the scheme alone."));
     ui.presetGroupForm->insertRow(1, QString(), m_matchScheme);
     connect(m_matchScheme, &QCheckBox::toggled, this, [this] { if (!m_loading) setNeedsSave(true); });
+#ifndef MINERALGL_PACKAGE_MANAGED
     m_autoUpdate = new QCheckBox(i18n("Automatic updates"), group);
     m_autoUpdate->setObjectName(QStringLiteral("automaticUpdates"));
     ui.presetGroupForm->insertRow(2, QString(), m_autoUpdate);
     connect(m_autoUpdate, &QCheckBox::toggled, this, [this] { if (!m_loading) setNeedsSave(true); });
+#endif
     auto *note = new QLabel(i18n("Mineral, liquid and animated profiles are available on widgets and in KWin 6.8 Wayland. Other compositor backends use Classic glass. SlimeGL and RiptideGL repaint the surfaces they cover at their update rate."), group);
     note->setWordWrap(true);
     form->addRow(note);
@@ -682,11 +684,14 @@ void LiquidGlassEffectConfig::load()
     showProfile(current);
     m_loading = true;
     m_matchScheme->setChecked(group.readEntry("MatchColorScheme", true));
+#ifndef MINERALGL_PACKAGE_MANAGED
     loadAutoUpdate();
+#endif
     m_loading = false;
     setNeedsSave(false);
 }
 
+#ifndef MINERALGL_PACKAGE_MANAGED
 static const QString updateTimer = QStringLiteral("mineralgl-update.timer");
 
 static QString systemctlUser(const QStringList &arguments, int *exitCode)
@@ -728,6 +733,7 @@ bool LiquidGlassEffectConfig::applyAutoUpdate(QString *error)
     m_autoUpdateEnabled = on;
     return true;
 }
+#endif
 
 // Reset to Default restores the selected material only. The other materials
 // keep their tuning, and the settings that are not part of a material (window
@@ -825,8 +831,10 @@ void LiquidGlassEffectConfig::save()
         if (!loaded.isError() && loaded.value()) interface.reconfigureEffect(effect);
     }
     if (m_matchScheme->isChecked()) matchColorScheme(m_shaderSelector->currentIndex());
+#ifndef MINERALGL_PACKAGE_MANAGED
     QString updateError;
     if (!applyAutoUpdate(&updateError)) fail(updateError);
+#endif
 }
 
 // Text on panels and in applications belongs to the color scheme, not to the

@@ -17,6 +17,9 @@ qt_add_dbus_interface(kwin_liquidglass_config_SRCS ${KWIN_EFFECTS_INTERFACE} kwi
 
 add_library(kwin_liquidglass_config MODULE ${kwin_liquidglass_config_SRCS})
 target_compile_definitions(kwin_liquidglass_config PRIVATE TRANSLATION_DOMAIN="mineralgl")
+if(MINERALGL_PACKAGE_MANAGED)
+    target_compile_definitions(kwin_liquidglass_config PRIVATE MINERALGL_PACKAGE_MANAGED)
+endif()
 
 target_link_libraries(kwin_liquidglass_config
     KF6::KCMUtils

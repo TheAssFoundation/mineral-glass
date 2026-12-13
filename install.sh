@@ -55,6 +55,10 @@ fail() {
     exit 1
 }
 
+if [[ -f "$prefix/share/mineral-glass/package-managed" ]]; then
+    fail "This copy of Mineral Glass is package-managed. Update it with your package manager."
+fi
+
 missing=()
 for tool in git cmake python3 c++; do
     command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")

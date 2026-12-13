@@ -64,6 +64,17 @@ Developed on CachyOS with Plasma 6.8 and an AMD Radeon RX 9070 XT.
 
 ## Install and update
 
+Arch and CachyOS: install [`mineral-glass`](https://aur.archlinux.org/packages/mineral-glass)
+from the AUR and update it through the same package workflow. The AUR build
+targets Plasma Wayland and its settings panel omits the automatic updater.
+Before migrating from the standalone
+installer, disable its old timer with
+`systemctl --user disable --now mineralgl-update.timer`. If pacman reports
+existing files from the old manual installation, resolve those files before
+installing the package.
+
+For a standalone install on a system without the AUR package:
+
 ```sh
 curl -fsSL https://raw.githubusercontent.com/TheAssFoundation/mineral-glass/main/install.sh | bash
 ```

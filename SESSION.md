@@ -189,3 +189,11 @@ The WebGL demo compares all eight profiles in one interactive page.
 - After signing back in, verify the installed effect renders in the live KWin
   session and enable the settings shortcut in the System Tray if desired.
 - Check performance and appearance on additional GPUs and Qt rendering backends.
+# AUR packaging: 0.2.0
+
+Added `MINERALGL_PACKAGE_MANAGED` for the AUR build. It removes the updater
+control and its systemd calls from the settings module. Packaged installs
+write a marker that blocks the standalone installer and older updater builds
+from overwriting package-owned files. Checked both guards with a temporary
+install prefix. The Wayland effect, settings module, Qt Quick module and
+applets staged successfully; the AppStream test passed.
