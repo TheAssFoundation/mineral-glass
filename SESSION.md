@@ -197,3 +197,10 @@ write a marker that blocks the standalone installer and older updater builds
 from overwriting package-owned files. Checked both guards with a temporary
 install prefix. The Wayland effect, settings module, Qt Quick module and
 applets staged successfully; the AppStream test passed.
+
+Published `v0.2.0` at source commit `08e7fb2` and pushed AUR package
+`mineral-glass` `0.2.0-1` at AUR commit `523c771`. The final `makepkg` build
+passed with dependency checks enabled. An offscreen load of its installed
+settings module found all 16 materials and no automatic-update control. The
+existing desktop was left installed as-is; its legacy update timer was already
+disabled. Next: verify a normal Plasma sign-in after migrating to the package.
