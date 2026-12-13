@@ -27,6 +27,12 @@
 set -euo pipefail
 
 repo="${MINERALGL_REPO:-https://github.com/TheAssFoundation/mineral-glass.git}"
+# Older timer units persisted the previous GitHub URL as an override.
+case "${repo,,}" in
+    https://github.com/lucipurrsdad/mineral-glass|https://github.com/lucipurrsdad/mineral-glass.git)
+        repo="https://github.com/TheAssFoundation/mineral-glass.git"
+        ;;
+esac
 branch="${MINERALGL_BRANCH:-main}"
 prefix="${MINERALGL_PREFIX:-/usr}"
 data="${XDG_DATA_HOME:-$HOME/.local/share}/mineralGL"
@@ -72,12 +78,12 @@ fi
 
 if [[ -d "$src/.git" ]]; then
     git -C "$src" remote set-url origin "$repo"
-    git -C "$src" fetch --quiet --depth 1 origin "$branch" || fail "Could not reach $repo; Mineral Glass was not updated."
+    git -C "$src" -c http.followRedirects=false fetch --quiet --depth 1 origin "$branch" || fail "Could not reach $repo; Mineral Glass was not updated."
 else
     say "Downloading Mineral Glass"
     rm -rf "$src"
-    git clone --quiet --depth 1 --branch "$branch" "$repo" "$src" || fail "Could not download $repo."
-    git -C "$src" fetch --quiet --depth 1 origin "$branch"
+    git -c http.followRedirects=false clone --quiet --depth 1 --branch "$branch" "$repo" "$src" || fail "Could not download $repo."
+    git -C "$src" -c http.followRedirects=false fetch --quiet --depth 1 origin "$branch"
 fi
 latest="$(git -C "$src" rev-parse FETCH_HEAD)"
 installed="$(cat "$state/installed-commit" 2>/dev/null || true)"

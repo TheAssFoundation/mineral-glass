@@ -86,6 +86,11 @@ authentication prompt; if you cancel it, the installed version stays and it asks
 again the next day. A build that fails changes nothing. An update takes effect
 at your next login. Updating never changes your choice.
 
+If you installed before the GitHub account rename, stop the old timer and run
+the [current installer](#install-and-update) once from `TheAssFoundation`. This replaces the
+updater and the URL stored in its service unit. Then re-enable the timer if you
+previously used automatic updates.
+
 From a terminal:
 
 ```sh
