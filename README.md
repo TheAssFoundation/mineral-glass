@@ -1,3 +1,4 @@
+<img width="1312" height="1199" alt="Glossy Peach Icon and Assle™ Logo" src="https://github.com/user-attachments/assets/203e987f-dd53-44a1-8b54-3d8dac9344ff" />
 # Mineral Glass
 
 A glass and mineral desktop theme for KDE Plasma 6. One KWin effect draws the
