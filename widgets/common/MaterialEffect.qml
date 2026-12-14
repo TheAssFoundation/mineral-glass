@@ -32,10 +32,12 @@ ShaderEffect {
     readonly property vector4d opticalFlecks: optics.flecks
     readonly property vector4d opticalGemstone: optics.gemstone
     readonly property vector4d opticalExtra: optics.extra
+    readonly property vector4d opticalCut: optics.cut
+    readonly property vector4d opticalCutOptics: optics.cutOptics
     // Bound only for animated materials, so static ones never repaint on a tick.
     readonly property vector4d opticalTime: optics.animated ? WallpaperSettings.opticalTime : Qt.vector4d(0, 0, 0, 0)
     // RetroGL reads the arcade frame; other materials bind any valid texture.
-    readonly property bool retro: optics.model === 15
+    readonly property bool retro: optics.model === 15 // GlassMaterials::Retro
     property var retroFrame: retro && arcade.item ? arcade.item : backdrop
     Loader {
         id: arcade

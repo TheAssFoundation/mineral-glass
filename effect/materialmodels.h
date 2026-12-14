@@ -17,9 +17,23 @@ inline const QStringList shaderKeys = {
     QStringLiteral("labradorite"), QStringLiteral("obsidian"), QStringLiteral("fluorite"), QStringLiteral("agate"),
     QStringLiteral("ruby"), QStringLiteral("slime"), QStringLiteral("riptide"),
     QStringLiteral("retro"),
+    // Geological materials (geological-material.glsl, profile = model - Diamond).
+    QStringLiteral("diamond"), QStringLiteral("emerald"), QStringLiteral("amethyst"), QStringLiteral("aquamarine"),
+    QStringLiteral("topaz"), QStringLiteral("garnet"), QStringLiteral("tourmaline"), QStringLiteral("alexandrite"),
+    QStringLiteral("citrine"), QStringLiteral("quartz"), QStringLiteral("rose-quartz"), QStringLiteral("smoky-quartz"),
+    QStringLiteral("snowflake-obsidian"), QStringLiteral("rainbow-obsidian"), QStringLiteral("moldavite"),
+    QStringLiteral("tektite"), QStringLiteral("libyan-desert-glass"), QStringLiteral("pumice"),
+    QStringLiteral("granite"), QStringLiteral("marble"), QStringLiteral("basalt"), QStringLiteral("slate"),
+    QStringLiteral("sandstone"), QStringLiteral("travertine"), QStringLiteral("onyx"), QStringLiteral("malachite"),
+    QStringLiteral("lapis-lazuli"), QStringLiteral("tiger-eye"), QStringLiteral("jasper"), QStringLiteral("geode"),
+    QStringLiteral("pyrite"), QStringLiteral("bismuth"),
 };
 inline const auto shaderKey = QStringLiteral("OpticalShader");
-enum ShaderModel { Acrylic, Liquid, MilkyOpal, BlackOpal, Jade, Patina, Sapphire, Amber, Labradorite, Obsidian, Fluorite, Agate, Ruby, Slime, Riptide, Retro };
+enum ShaderModel { Acrylic, Liquid, MilkyOpal, BlackOpal, Jade, Patina, Sapphire, Amber, Labradorite, Obsidian, Fluorite, Agate, Ruby, Slime, Riptide, Retro,
+    Diamond, Emerald, Amethyst, Aquamarine, Topaz, Garnet, Tourmaline, Alexandrite, Citrine, Quartz, RoseQuartz, SmokyQuartz,
+    SnowflakeObsidian, RainbowObsidian, Moldavite, Tektite, LibyanDesertGlass, Pumice,
+    Granite, Marble, Basalt, Slate, Sandstone, Travertine, Onyx, Malachite, LapisLazuli, TigerEye, Jasper, Geode, Pyrite, Bismuth };
+inline constexpr int lastShaderModel = Bismuth;
 
 struct Parameter {
     const char *key;
@@ -202,7 +216,84 @@ inline const std::array<AnimatedPreset, 4> retroPresets{{
 }};
 
 inline bool isAnimated(int model) { return model == Slime || model == Riptide || model == Retro; }
-inline bool isMineral(int model) { return model >= Jade && model <= Ruby; }
+inline bool isGeological(int model) { return model >= Diamond && model <= lastShaderModel; }
+// Stones that share the mineral refraction, view angle and tint controls.
+inline bool isMineral(int model) { return (model >= Jade && model <= Ruby) || isGeological(model); }
+
+// Gem Cut: facet geometry that any material except Classic glass can wear.
+// It is one setting for the whole desktop, independent of the material.
+enum GemCut { CutNone, CutRound, CutPrincess, CutEmerald, CutAsscher, CutCushion, CutRadiant, CutOval, CutPear,
+    CutMarquise, CutHeart, CutRose, CutTrillion, CutBaguette, CutHexagonal, CutRaw, CutIrregular };
+inline constexpr std::array gemCutParameters{
+    Parameter{"cut", 0, 0, CutIrregular, 1},
+    Parameter{"scale", 0, 0, 480, 1},           // stone height in px; 0 fits one stone to the surface
+    Parameter{"depth", 1, 0, 2, .05},           // facet slope multiplier
+    Parameter{"orientation", 0, -180, 180, 1},  // degrees
+    Parameter{"sharpness", .8, 0, 1, .01},
+    Parameter{"internalReflection", 1, 0, 2, .05},
+    Parameter{"dispersion", 1, 0, 2, .05},
+};
+
+// Geology settings: stored per material, like the fleck settings, so each
+// stone keeps its own. ObsidianGL uses them too (banding and translucency).
+inline bool hasGeology(int model) { return model == Obsidian || isGeological(model); }
+inline constexpr std::array geologyParameters{
+    Parameter{"variant", 0, 0, 5, 1},
+    Parameter{"scale", 72, 16, 320, 1},
+    Parameter{"structure", .5, 0, 1, .01},
+    Parameter{"translucency", .5, 0, 1, .01},
+    Parameter{"polish", .5, 0, 1, .01},
+    Parameter{"fracture", 0, 0, 1, .01},
+};
+
+// How many named variants a material has (named in the settings module).
+inline int geologyVariantCount(int model)
+{
+    switch (model) {
+    case Topaz: case Quartz: case Sandstone: case Onyx: case TigerEye: case Jasper: case Geode: return 3;
+    case Tourmaline: case Granite: case Slate: return 4;
+    case Marble: return 6;
+    default: return 0;
+    }
+}
+
+// Coordinated defaults: each stone starts from its own scale, structure,
+// translucency and finish.
+inline auto geologyDefaults(int model)
+{
+    auto p = geologyParameters;
+    const auto set = [&p](double scale, double structure, double translucency, double polish) {
+        p[1].initial = scale;
+        p[2].initial = structure;
+        p[3].initial = translucency;
+        p[4].initial = polish;
+    };
+    switch (model) {
+    case Obsidian: set(72, .5, .35, .5); break;
+    case Quartz: set(72, .25, .5, .5); break;
+    case SnowflakeObsidian: set(80, .5, .5, .5); break;
+    case Moldavite: set(64, .5, .5, .45); break;
+    case Tektite: set(60, .5, .5, .4); break;
+    case Pumice: set(44, .5, .5, .5); break;
+    case Granite: set(60, .5, .5, .55); break;
+    case Marble: set(120, .5, .5, .55); break;
+    case Basalt: set(56, .4, .5, .45); break;
+    case Slate: set(80, .5, .5, .45); break;
+    case Sandstone: set(70, .5, .5, .5); break;
+    case Travertine: set(70, .5, .5, .5); break;
+    case Onyx: set(90, .5, .5, .55); break;
+    case Malachite: set(110, .5, .5, .55); break;
+    case LapisLazuli: set(80, .5, .5, .55); break;
+    case TigerEye: set(80, .5, .5, .55); break;
+    case Jasper: set(80, .5, .5, .5); break;
+    case Geode: set(60, .5, .5, .5); break;
+    case Pyrite: set(56, .5, .5, .55); break;
+    case Bismuth: set(110, .5, .5, .55); break;
+    default: break;
+    }
+    p[0].maximum = std::max(0, geologyVariantCount(model) - 1);
+    return p;
+}
 
 inline constexpr std::array fleckParameters{
     Parameter{"stripeContrast", .12, 0, 1, .05},
@@ -239,12 +330,22 @@ inline auto fleckDefaults(int model)
 }
 
 // -1 keeps adaptive palette behavior for materials without a fixed polarity.
-inline int materialLightness(int model)
+// Geological materials mirror geoLightness in geological-material.glsl.
+inline int materialLightness(int model, float variantValue = 0)
 {
+    const int variant = int(std::lround(variantValue));
     switch (model) {
     case MilkyOpal: case Jade: case Fluorite: case Agate: return 1;
     case BlackOpal: case Sapphire: case Ruby: case Slime: case Riptide: case Retro: return 0;
-    default: return -1;
+    case RoseQuartz: case LibyanDesertGlass: case Pumice: case Travertine: return 1;
+    case Granite: return variant <= 1 ? 1 : 0;
+    case Marble: return variant == 1 || variant == 2 ? 0 : 1;
+    case Sandstone: return variant == 1 ? 0 : 1;
+    case Onyx: return variant == 0 ? 0 : variant == 1 ? -1 : 1;
+    case Jasper: return variant == 0 ? 0 : 1;
+    case Geode: return variant == 1 ? 0 : variant == 2 ? 1 : -1;
+    case Diamond: case Aquamarine: case Topaz: case Citrine: case Quartz: case Pyrite: case Bismuth: return -1;
+    default: return isGeological(model) ? 0 : -1;
     }
 }
 
@@ -262,6 +363,10 @@ struct ShaderSettings {
     QVector4D flecks;
     QVector4D gemstone;
     QVector4D extra;
+    // Gem cut: kind, stone height px, facet depth, orientation (radians);
+    // facet sharpness, internal reflection, dispersion.
+    QVector4D cut;
+    QVector4D cutOptics;
     // Animated materials: phase speeds (x, y, z), update interval in
     // milliseconds (0 = frozen) and the features computed by the host.
     QVector3D speeds;
@@ -281,6 +386,12 @@ inline ShaderSettings shaderSettings(const QJsonObject &profile)
     const float refraction = number(profile.value(QStringLiteral("values")).toObject(),
                                    "MagnifyGlassStrength", .02, 0, .2) / .032f;
     const auto profiles = profile.value(QStringLiteral("shaderProfiles")).toObject();
+    if (result.model != Acrylic) {
+        const auto values = profiles.value(QStringLiteral("gemcut")).toObject();
+        const auto v = [&](size_t i) { return gemCutParameters[i].read(values); };
+        result.cut = {float(std::lround(v(0))), v(1), v(2), v(3) * float(M_PI / 180)};
+        result.cutOptics = {v(4), v(5), v(6), 0};
+    }
     if (hasFlecks(result.model)) {
         const auto values = profiles.value(QStringLiteral("flecks")).toObject().value(shaderKeys.at(result.model)).toObject();
         const auto p = fleckDefaults(result.model);
@@ -364,6 +475,13 @@ inline ShaderSettings shaderSettings(const QJsonObject &profile)
             result.surface = {v(4), v(5), v(6), v(7)};
             result.flecks = {v(8), v(9), v(10), v(11)};
             result.gemstone = {v(12), v(13), v(14), 0};
+        }
+        if (hasGeology(result.model)) {
+            // surface = (variant, scale, structure, translucency); flecks = (polish, fracture).
+            const auto values = profiles.value(QStringLiteral("geology")).toObject().value(shaderKeys.at(result.model)).toObject();
+            const auto p = geologyDefaults(result.model);
+            result.surface = {std::round(p[0].read(values)), p[1].read(values), p[2].read(values), p[3].read(values)};
+            result.flecks = {p[4].read(values), p[5].read(values), 0, 0};
         }
     }
     return result;

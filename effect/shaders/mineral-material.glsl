@@ -442,6 +442,32 @@ MineralBody jadeBody(vec2 local, float pixelWidth, float seed, vec2 parallax, Mi
 }
 // --- end of JadeGL and PatinaGL detail -------------------------------------
 
+// Conchoidal fracture: shell-shaped ripple fronts spreading from scattered
+// impact points, as on a broken face of glass. Returns the relief's effect on
+// light (x, a multiplier around 1) and gloss (y), and how far the ripples
+// bend the transmitted backdrop (bend, px).
+vec2 mineralConchoidal(vec2 p, float amount, out vec2 bend) {
+  vec2 q = p * .55 + 41.;
+  vec2 cell = floor(q);
+  float nearest = 8.;
+  vec2 offset = vec2(0.), id = vec2(0.);
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 c = cell + vec2(float(i), float(j));
+      vec2 site = c + .5 + .9 * (vec2(mineralHash(c + 1.7), mineralHash(c + 9.3)) - .5);
+      float distance = length(site - q);
+      if (distance < nearest) { nearest = distance; offset = q - site; id = c; }
+    }
+  }
+  float h = mineralHash(id + 6.);
+  vec2 away = normalize(offset + vec2(.001));
+  float sector = smoothstep(-.2, .5, dot(away, vec2(cos(6.2831853 * h), sin(6.2831853 * h))));
+  float ripple = sin(nearest * 28. - 4. * h) * sector * (1. - smoothstep(.4, .9, nearest));
+  bend = away * ripple * amount * 7.;
+  return vec2(1. + .22 * ripple * amount * dot(away, vec2(.54, .84)),
+              .04 * amount * sector * pow(max(0., ripple), 6.));
+}
+
 vec3 mineralLinearSample(vec2 point, vec2 size) {
   return lgOpticalBackdropLinear(clamp(point / size, 0., 1.));
 }
@@ -474,6 +500,14 @@ vec3 shadeMineral(vec2 local, float edgeDistance, vec2 normal, float pixelWidth,
   float incidence = 1.44 * refractionBand * (.75 + .25 * refractionBand);
   float refractedAngle = asin(sin(incidence) / optics.ior);
   vec2 offset = normal * tan(incidence - refractedAngle) * (16. + 8. * depth) + flow * 5.;
+  // ObsidianGL keeps its geology settings in the second and third groups:
+  // b = (variant, scale, banding, translucency), c = (polish, fracture).
+  vec2 shell = vec2(1., 0.);
+  if (profile == OBSIDIAN && detail.c.y > 0.) {
+    vec2 shellBend;
+    shell = mineralConchoidal(p, clamp(detail.c.y, 0., 1.), shellBend);
+    offset += shellBend;
+  }
   bool detailed = profile == JADE || profile == PATINA;
   if (detailed) refraction *= clamp(detail.d.y, 0., 2.);
   vec2 displaced = screen + max(0., refraction) * (offset + inclusions.bend);
@@ -570,8 +604,17 @@ vec3 shadeMineral(vec2 local, float edgeDistance, vec2 normal, float pixelWidth,
       break;
     }
     case OBSIDIAN: {
+      float banding = 2. * clamp(detail.b.z, 0., 1.);
       float flowLine = pow(.5 + .5 * sin(5. * p.y + 3.3 * broad + 1.7 * p.x), 6.);
-      body += vec3(.08,.075,.07) * flowLine * fine;
+      body += vec3(.08,.075,.07) * flowLine * fine * banding;
+      // Thin regions, at the bevel and where the flow thins out, let a smoky
+      // brown light through.
+      float thin = clamp(detail.b.w, 0., 1.) * max(edge, .7 * smoothstep(.62, .92, broad));
+      depth *= 1. - .6 * thin;
+      fill -= .3 * thin;
+      optics.absorption = mix(optics.absorption, vec3(1.15, 1.35, 1.7), thin);
+      surfaceLight = shell.x;
+      gloss = shell.y + .05 * pow(clamp(detail.c.x, 0., 1.), 3.) * flowLine;
       break;
     }
     case FLUORITE: {

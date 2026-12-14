@@ -33,6 +33,7 @@ private:
     void setupGeometry(const QStringList &componentLabels);
     void setupShaderControls(QVBoxLayout *layout, QWidget *parent);
     void showFleckSettings(int model);
+    void showGeologySettings(int model);
     void showProfile(const QJsonObject &profile);
     QJsonObject profile() const;
     QJsonObject shaderProfiles() const;
@@ -64,6 +65,12 @@ private:
     QCheckBox *m_fleckStriations = nullptr;
     std::array<QDoubleSpinBox *, 6> m_fleckFields{};
     QJsonObject m_flecks;
+    // Gem cut (Glass tab) and per-material stone settings (Material detail).
+    QGroupBox *m_gemCutGroup = nullptr;
+    QWidget *m_geologyGroup = nullptr;
+    QComboBox *m_geologyVariant = nullptr;
+    std::array<QDoubleSpinBox *, 5> m_geologyFields{};
+    QJsonObject m_geology;
     QMap<QString, QMap<QString, QDoubleSpinBox *>> m_shaderFields;
     bool m_loading = false;
     ::Ui::GlassEffectConfig ui;
