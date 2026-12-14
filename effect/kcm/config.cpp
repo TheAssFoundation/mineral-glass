@@ -865,7 +865,7 @@ void LiquidGlassEffectConfig::loadAutoUpdate()
     m_autoUpdate->setEnabled(installed);
     m_autoUpdate->setChecked(m_autoUpdateEnabled);
     m_autoUpdate->setToolTip(installed
-        ? i18n("Check once a day for a new version of Mineral Glass. A new version is built in the background and then installed after you enter your password; it takes effect at your next login. Updates come from the main branch of the Mineral Glass repository. Off by default.")
+        ? i18n("Check once a day for a new version of Mineral Glass. A new version is built in the background and then installed after you enter your password; it takes effect at your next login. Only releases signed with the Mineral Glass release key are installed. Off by default.")
         : i18n("Automatic updates are available when Mineral Glass is installed with its installer (install.sh). This copy was installed another way."));
 }
 

@@ -93,7 +93,12 @@ For a standalone install on a system without the AUR package:
 curl -fsSL https://raw.githubusercontent.com/TheAssFoundation/mineral-glass/main/install.sh | bash
 ```
 
-The same line installs and updates. It keeps a checkout under
+The same line installs and updates. It installs only signed releases: it picks
+the newest `vX.Y.Z` tag, checks that the tag is signed by the release key
+pinned in the script (see [Verifying releases](#verifying-releases)), and
+refuses anything unsigned, signed by another key, or older than what you have.
+To review the script before running it, download it from a release tag instead
+of `main` and read it first. It keeps a checkout under
 `~/.local/share/mineralGL/src`, builds it as your user, and installs to `/usr`,
 which asks for your password once. Log out and back in so KWin and Plasma load
 the new modules, then open **System Settings → Desktop Effects → Mineral Glass**.
@@ -105,8 +110,9 @@ Desktop Effects → Mineral Glass** and tick **Automatic updates** (on the Glass
 tab, under Material), then Apply. The installer sets up the daily check, a
 systemd user timer, and leaves it switched off.
 
-When it is on and `main` has a new commit, the update is built in the
-background and then installed. Because the install writes to `/usr`, you get one
+When it is on and a new signed release is out, the update is built in the
+background and then installed. A release whose signature does not check out is
+not built; you get a notification saying so, and the installed version stays. Because the install writes to `/usr`, you get one
 authentication prompt; if you cancel it, the installed version stays and it asks
 again the next day. A build that fails changes nothing. An update takes effect
 at your next login. Updating never changes your choice.
@@ -132,8 +138,8 @@ To turn them on while installing, run the installer with `MINERALGL_AUTO_UPDATE=
 curl -fsSL https://raw.githubusercontent.com/TheAssFoundation/mineral-glass/main/install.sh | MINERALGL_AUTO_UPDATE=1 bash
 ```
 
-Automatic updates run whatever is on this repository's `main` branch on your
-machine. Leave them off if you would rather read a change before installing it.
+Automatic updates install signed releases only, never untagged commits on
+`main`. Leave them off if you would rather read a release before installing it.
 
 The checkbox is greyed out if Mineral Glass was built and installed by hand
 (below): there is no update timer then.
@@ -160,6 +166,26 @@ Plasma prefers widgets under `~/.local/share/plasma/plasmoids` to system
 copies. If you have older copies with the same package IDs, move them out of
 that directory first.
 
+
+## Verifying releases
+
+Releases are git tags (`vX.Y.Z`) signed with the Mineral Glass release key:
+
+- Fingerprint: `<FULL_FINGERPRINT>`
+- Public key: [`KEYS.asc`](KEYS.asc) in this repository, also on GitHub
+  (`https://github.com/TheAssFoundation.gpg`) and `keys.openpgp.org`.
+
+Compare the fingerprint from at least two of those places, then check a tag:
+
+```sh
+gpg --import KEYS.asc
+gpg --fingerprint <FULL_FINGERPRINT>
+git verify-tag v0.4.0
+```
+
+The AUR package checks the same signature when it builds (`validpgpkeys` in the
+PKGBUILD), and the standalone updater checks it before every build. Releases
+before the first signed tag are not signed.
 ## Use
 
 - **Glass** tab: material, blur, refraction, highlight.
