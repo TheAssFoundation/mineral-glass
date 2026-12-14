@@ -204,3 +204,14 @@ passed with dependency checks enabled. An offscreen load of its installed
 settings module found all 16 materials and no automatic-update control. The
 existing desktop was left installed as-is; its legacy update timer was already
 disabled. Next: verify a normal Plasma sign-in after migrating to the package.
+
+# AUR packaging: 0.3.0
+
+Released `v0.3.0` at source commit `6ed3148` (geological materials and gem
+cuts). Pushed AUR package `mineral-glass` `0.3.0-1` at AUR commit `fd688c2`;
+only `PKGBUILD` and `.SRCINFO` were committed. The source tarball's sha256
+matches the PKGBUILD, and `.SRCINFO` matches `makepkg --printsrcinfo`. The
+build passed `check()`, and the owner installed `mineral-glass-0.3.0-1` with
+pacman. Deleted the GitHub branch `release-0.3.0`, which pointed at the same
+commit as `main`. Next: verify the 0.3.0 effect and the new materials in a
+live Plasma Wayland session.
