@@ -215,3 +215,19 @@ build passed `check()`, and the owner installed `mineral-glass-0.3.0-1` with
 pacman. Deleted the GitHub branch `release-0.3.0`, which pointed at the same
 commit as `main`. Next: verify the 0.3.0 effect and the new materials in a
 live Plasma Wayland session.
+
+# Showcase: all 47 materials (uncommitted)
+
+`demo/` rebuilt as a themed showcase ("One theme to rule them all"). Chapter I
+keeps FabGUI's renderer for the original fifteen. The One Pane (cycles every
+static material and every gem cut) and chapters II–IV (gemstones, natural
+glasses, rocks) use `demo/mineralGL/shared-glass.js`, which compiles
+`widgets/common/shaders/liquidglass.frag` with `widgets/wallpaper-material.glsl`
+and `effect/shaders/*.glsl` as WebGL 2, fetched from the repository root. So the
+page must be served from the root (GitHub Pages does; locally
+`python -m http.server` in the checkout, then open `/demo/`). Uniform packing
+mirrors `shaderSettings()` in `demo/mineralGL/shared-materials.js`.
+`effect/shaders/gem-cut.glsl`: three `?:` on structs replaced by if/else
+(GLSL ES rejects them); same result in KWin and Qt, needs a rebuild to ship.
+Checked in headless Chrome (SwiftShader): shader compiles, all 44 shared tiles
+and the cut field render, no console errors. Not checked on a real GPU.

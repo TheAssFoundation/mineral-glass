@@ -2,48 +2,94 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mineral Glass · Live material demo</title>
-<style>
-  :root { color-scheme: dark; font: 16px system-ui, sans-serif; color: #edf3ff; background: #0c101b; }
-  body { max-width: 1232px; margin: 0 auto; padding: 24px 16px; }
-  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; }
-  h1 { margin: 0; font-size: 1.5rem; }
-  a { color: #b1ddff; }
-  p { color: #bfcbe1; }
-  [hidden] { display: none !important; }
-  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 12px 0; }
-  button { padding: 7px 12px; font: inherit; }
-  /* The stage is laid out at 1200 by 760 logical pixels and scaled to fit. */
-  #frame { position: relative; width: 100%; aspect-ratio: 1200 / 760; border-radius: 16px; overflow: hidden; background: #1d2129; }
-  #stage { position: absolute; left: 0; top: 0; width: 1200px; height: 760px; transform-origin: 0 0; }
-  #backdrop { position: absolute; inset: 0; width: 1200px; height: 760px; }
-  .tile { position: absolute; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit;
-          cursor: pointer; text-align: left; border-radius: 22px; }
-  .tile:focus-visible { outline: 2px solid #b1ddff; outline-offset: 3px; }
-  .tile canvas { position: absolute; display: block; }
-  .tile span { position: absolute; left: 16px; right: 12px; bottom: 12px; text-shadow: 0 1px 3px #000c; pointer-events: none; }
-  .tile b { display: block; font-size: 15px; }
-  .tile small { color: #dfe7f5; font-size: 12px; }
-  .tile.light span { color: #16181d; text-shadow: 0 1px 2px #fff9; }
-  .tile.light small { color: #2c3038; }
-  .tile.focus b { font-size: 22px; }
-  .tile.focus small { font-size: 15px; }
-</style>
-<header>
-  <h1>Mineral Glass · Live WebGL demo</h1>
-  <a href="https://github.com/TheAssFoundation/mineral-glass">View source</a>
+<title>Mineral Glass · One theme to rule them all</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700;900&display=swap">
+<link rel="stylesheet" href="demo.css">
+<body>
+<header class="hero-head">
+  <div class="kicker"><span>Mineral Glass</span><span class="sep">◆</span><span>for KDE Plasma</span></div>
+  <h1 class="inscription">One theme to rule them all, one theme to bind them. <span class="emoji">💍⚔️⛓️</span></h1>
+  <p class="lede">Forty-seven materials and sixteen gem cuts, rendered live in your browser by the same shaders
+    the desktop runs. Nothing on this page is a recording.</p>
+  <nav class="links">
+    <a href="https://github.com/TheAssFoundation/mineral-glass">View source</a>
+    <a href="https://aur.archlinux.org/packages/mineral-glass">AUR package</a>
+    <a href="#elder">Explore the materials ↓</a>
+  </nav>
 </header>
-<div class="controls" hidden>
-  <button id="motion" type="button">Pause motion</button>
-  <button id="all" type="button" hidden>Show all materials</button>
-</div>
-<div id="frame">
-  <div id="stage">
-    <canvas id="backdrop" width="1200" height="760" role="img"
-      aria-label="Fifteen glass materials refracting the same moving backdrop"></canvas>
-  </div>
-</div>
-<p id="status">Loading the materials…</p>
-<noscript><p>The demo needs JavaScript and WebGL 2.</p></noscript>
+
+<main>
+  <section class="chapter" id="one-pane" aria-labelledby="one-pane-title">
+    <h2 id="one-pane-title"><span class="numeral">Prologue</span> The One Pane</h2>
+    <p class="intro">One pane wears every material in turn, cut a different way each time. Click any stone further down
+      to summon it here.</p>
+    <div class="frame" data-stage="hero">
+      <div class="stage">
+        <canvas class="stage-canvas" role="img" aria-label="One glass pane cycling through every material"></canvas>
+        <div class="pane-label" aria-live="polite"><b></b><small></small></div>
+        <div class="pane-count"></div>
+      </div>
+    </div>
+    <div class="controls hero-controls" hidden>
+      <button type="button" data-hero="previous" aria-label="Previous material">◀</button>
+      <button type="button" data-hero="pause">Pause the cycle</button>
+      <button type="button" data-hero="next" aria-label="Next material">▶</button>
+      <label>Cut <select data-hero="cut"></select></label>
+      <span class="variants" data-hero="variants"></span>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="By the numbers">
+    <div><b data-count="47">0</b><span>materials</span></div>
+    <div><b data-count="16">0</b><span>gem cuts</span></div>
+    <div><b data-count="3">0</b><span>of them alive</span></div>
+    <div><b data-count="0">0</b><span>recordings</span></div>
+  </section>
+
+  <section class="chapter" id="elder" aria-labelledby="elder-title">
+    <h2 id="elder-title"><span class="numeral">I</span> The Elder Materials</h2>
+    <p class="intro">The first fifteen, forged before the Second Age. Three of them are alive: the slime watches you,
+      the ocean has fish in it and the arcade plays itself. Click one for a close-up.</p>
+    <div class="frame" id="frame">
+      <div class="stage" id="stage">
+        <canvas id="backdrop" width="1200" height="760" role="img"
+          aria-label="Fifteen glass materials refracting the same moving backdrop"></canvas>
+      </div>
+    </div>
+    <div class="controls elder-controls" hidden>
+      <button id="motion" type="button">Pause motion</button>
+      <button id="all" type="button" hidden>Show all materials</button>
+    </div>
+  </section>
+
+  <section class="chapter" data-family="gem" aria-labelledby="gem-title">
+    <h2 id="gem-title"><span class="numeral">II</span> Gems of the Dwarf-lords</h2>
+    <p class="intro">Twelve gemstones, each with its own refractive index, dispersion, colour zoning and inclusions.
+      Move the pointer across them to tilt the stones; change the cut below.</p>
+  </section>
+
+  <section class="chapter" data-family="glass" aria-labelledby="glass-title">
+    <h2 id="glass-title"><span class="numeral">III</span> Glass from the Fires of Mount Doom</h2>
+    <p class="intro">Six natural glasses, born in volcanoes, meteor strikes and the open Sahara: flakes, iridescent
+      sheen, bubbles, sculpted surfaces and frothy vesicles.</p>
+  </section>
+
+  <section class="chapter" data-family="rock" aria-labelledby="rock-title">
+    <h2 id="rock-title"><span class="numeral">IV</span> Stones of the Deep</h2>
+    <p class="intro">Fourteen rocks and minerals delved from the roots of the mountains: grains, veins, bands,
+      cleavage, crystals and metallic lustre. A ◆ on a tile means it has varieties; click the ◆ to change it.</p>
+  </section>
+</main>
+
+<footer>
+  <p id="status">Loading the materials…</p>
+  <p>Chapters II to IV and the One Pane compile <code>widgets/common/shaders/liquidglass.frag</code> and the
+    <code>effect/shaders</code> it includes, unchanged, as WebGL 2. Chapter I uses FabGUI's renderer.
+    <a href="https://github.com/TheAssFoundation/mineral-glass">Mineral Glass on GitHub</a>.</p>
+  <noscript><p>The demo needs JavaScript and WebGL 2.</p></noscript>
+</footer>
 <script type="module" src="demo.js"></script>
+</body>
 </html>

@@ -312,7 +312,9 @@ GemFacet gemCutFacet(vec2 local, vec2 size, float pixelWidth, vec4 cut, vec4 cut
   GemPlanes planes;
   if (natural) {
     float density = kind == GEM_CUT_RAW ? .75 : 1.2;
-    planes = kind == GEM_CUT_RAW ? gemRawCrystals(p * density, seed) : gemIrregular(p * density, seed);
+    // if/else rather than ?: — GLSL ES (WebGL) has no conditional operator on structs.
+    if (kind == GEM_CUT_RAW) planes = gemRawCrystals(p * density, seed);
+    else planes = gemIrregular(p * density, seed);
     unit /= density;
   } else if (spec.outline == GEM_OUTLINE_LOBE) {
     // Heart: the union of two lobes that share one tip. Each lobe is convex;
@@ -323,8 +325,9 @@ GemFacet gemCutFacet(vec2 local, vec2 size, float pixelWidth, vec4 cut, vec4 cut
     spec.shape = vec2(.40, -.30);
     GemPlanes right = gemCrown(spec, p, seed + 19.);
     bool useLeft = left.h1 >= right.h1;
-    planes = useLeft ? left : right;
-    GemPlanes other = useLeft ? right : left;
+    GemPlanes other = right;
+    planes = left;
+    if (!useLeft) { planes = right; other = left; }
     if (other.h1 > planes.h2) { planes.h2 = other.h1; planes.g2 = other.g1; }
     // The valley between the lobes is a junction as well.
     float gap = abs(left.h1 - right.h1);
