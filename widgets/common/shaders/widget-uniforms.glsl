@@ -26,6 +26,8 @@ layout(std140, binding = 0) uniform buf {
     vec4 opticalExtra;
     vec4 opticalTime;
     mat4 opticalHost;
+    vec4 opticalCut;
+    vec4 opticalCutOptics;
     vec4 wallpaperBands;
     vec3 wallpaperLens;
     vec3 wallpaperTone;

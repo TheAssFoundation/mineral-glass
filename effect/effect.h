@@ -352,6 +352,8 @@ private:
         int opticalExtraLocation = -1;
         int opticalTimeLocation = -1;
         int opticalHostLocation = -1;
+        int opticalCutLocation = -1;
+        int opticalCutOpticsLocation = -1;
         int edgeLensDepthLocation = -1;
         int dockSurfaceLocation = -1;
         int highlightWidthLocation;

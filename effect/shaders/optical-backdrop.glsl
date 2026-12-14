@@ -15,6 +15,8 @@ uniform vec4 opticalGemstone;
 uniform vec4 opticalExtra;
 uniform vec4 opticalTime; // animated materials: host-accumulated phases
 uniform mat4 opticalHost; // animated materials: per-surface seed and hosted features
+uniform vec4 opticalCut;       // gem cut: kind, stone height px (0 = fit), facet depth, orientation rad
+uniform vec4 opticalCutOptics; // gem cut: facet sharpness, internal reflection, dispersion, unused
 #endif
 
 const float lgPqM1 = 2610.0 / 16384.0;

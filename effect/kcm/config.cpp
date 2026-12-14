@@ -307,7 +307,20 @@ void LiquidGlassEffectConfig::setupShaderControls(QVBoxLayout *layout, QWidget *
         i18n("Black OpalGL"), QStringLiteral("JadeGL"), QStringLiteral("PatinaGL"), QStringLiteral("SapphireGL"),
         QStringLiteral("AmberGL"), QStringLiteral("LabradoriteGL"), QStringLiteral("ObsidianGL"),
         QStringLiteral("FluoriteGL"), QStringLiteral("AgateGL"), QStringLiteral("RubyGL"),
-        QStringLiteral("SlimeGL"), QStringLiteral("RiptideGL"), QStringLiteral("RetroGL") };
+        QStringLiteral("SlimeGL"), QStringLiteral("RiptideGL"), QStringLiteral("RetroGL"),
+        // Geological materials, in GlassMaterials::ShaderModel order.
+        QStringLiteral("DiamondGL"), QStringLiteral("EmeraldGL"), QStringLiteral("AmethystGL"),
+        QStringLiteral("AquamarineGL"), QStringLiteral("TopazGL"), QStringLiteral("GarnetGL"),
+        QStringLiteral("TourmalineGL"), QStringLiteral("AlexandriteGL"), QStringLiteral("CitrineGL"),
+        QStringLiteral("QuartzGL"), i18n("Rose QuartzGL"), i18n("Smoky QuartzGL"),
+        i18n("Snowflake ObsidianGL"), i18n("Rainbow ObsidianGL"), QStringLiteral("MoldaviteGL"),
+        QStringLiteral("TektiteGL"), i18n("Libyan Desert GlassGL"), QStringLiteral("PumiceGL"),
+        QStringLiteral("GraniteGL"), QStringLiteral("MarbleGL"), QStringLiteral("BasaltGL"),
+        QStringLiteral("SlateGL"), QStringLiteral("SandstoneGL"), QStringLiteral("TravertineGL"),
+        QStringLiteral("OnyxGL"), QStringLiteral("MalachiteGL"), i18n("Lapis LazuliGL"),
+        i18n("Tiger EyeGL"), QStringLiteral("JasperGL"), QStringLiteral("GeodeGL"),
+        QStringLiteral("PyriteGL"), QStringLiteral("BismuthGL") };
+    Q_ASSERT(names.size() == GlassMaterials::shaderKeys.size());
     for (int i = 0; i < names.size(); ++i)
         m_shaderSelector->addItem(names.at(i), GlassMaterials::shaderKeys.at(i));
     ui.presetGroupForm->insertRow(0, i18n("Material"), m_shaderSelector);
@@ -468,6 +481,90 @@ void LiquidGlassEffectConfig::setupShaderControls(QVBoxLayout *layout, QWidget *
         i18n("Rotate through all")}, 0);
     asChoice(QStringLiteral("retro"), QStringLiteral("depth"), {i18n("1-bit monochrome"), i18n("2-bit, four tones")}, 1);
     asChoice(QStringLiteral("retro"), QStringLiteral("palette"), {i18n("Handheld green"), i18n("Amber terminal"), i18n("Ice"), i18n("Paper white")}, 0);
+    // Gem Cut, on the Glass tab: one cut for every material but Classic glass.
+    m_gemCutGroup = new QGroupBox(i18n("Gem cut"), ui.tabGlass);
+    m_gemCutGroup->setObjectName(QStringLiteral("gemCutGroup"));
+    auto *cutRows = new QFormLayout(m_gemCutGroup);
+    {
+        const QStringList cutLabels{i18n("Cut"), i18n("Facet scale"), i18n("Facet depth"), i18n("Facet orientation"),
+            i18n("Facet sharpness"), i18n("Internal reflection"), i18n("Dispersion")};
+        const QString family = QStringLiteral("gemcut");
+        for (size_t i = 0; i < GlassMaterials::gemCutParameters.size(); ++i) {
+            const auto &parameter = GlassMaterials::gemCutParameters[i];
+            const auto key = QString::fromLatin1(parameter.key);
+            auto *number = new QDoubleSpinBox(m_gemCutGroup);
+            number->setObjectName(QStringLiteral("optical_gemcut_") + key);
+            number->setDecimals(i <= 3 && i != 2 ? 0 : 2);
+            number->setRange(parameter.minimum, parameter.maximum);
+            number->setSingleStep(parameter.step);
+            number->setValue(parameter.initial);
+            m_shaderFields[family][key] = number;
+            cutRows->addRow(cutLabels.at(int(i)), number);
+            connect(number, &QDoubleSpinBox::valueChanged, this, [this] { if (!m_loading) setNeedsSave(true); });
+        }
+        auto *scale = m_shaderFields[family][QStringLiteral("scale")];
+        scale->setSuffix(QStringLiteral(" px"));
+        scale->setSpecialValueText(i18n("Fit one stone to the surface"));
+        scale->setToolTip(i18n("Height of each stone. At the lowest value one stone fills the whole surface; larger values set a field of stones."));
+        m_shaderFields[family][QStringLiteral("orientation")]->setSuffix(QStringLiteral(" °"));
+        m_shaderFields[family][QStringLiteral("depth")]->setToolTip(i18n("How steeply the facets rise. Deeper facets bend and reflect more light."));
+        m_shaderFields[family][QStringLiteral("sharpness")]->setToolTip(i18n("How crisply neighboring facets meet, and how small and bright the glints are."));
+        m_shaderFields[family][QStringLiteral("internalReflection")]->setToolTip(i18n("Light returned from the back facets. Clear stones show it most; opaque stones barely at all."));
+        m_shaderFields[family][QStringLiteral("dispersion")]->setToolTip(i18n("Spectral fire. 1 follows the material’s own dispersion: strong in DiamondGL, weak in QuartzGL, none in metals."));
+    }
+    auto *cutNote = new QLabel(i18n("Facets are computed for the surface and bend, reflect and split the light of whichever material is selected. Classic glass has no cut."), m_gemCutGroup);
+    cutNote->setWordWrap(true);
+    cutRows->insertRow(0, cutNote);
+    ui.glassLayout->insertWidget(ui.glassLayout->indexOf(ui.presetGroup) + 1, m_gemCutGroup);
+    asChoice(QStringLiteral("gemcut"), QStringLiteral("cut"), {i18n("None"), i18n("Round brilliant"), i18n("Princess"),
+        i18n("Emerald"), i18n("Asscher"), i18n("Cushion"), i18n("Radiant"), i18n("Oval"), i18n("Pear"), i18n("Marquise"),
+        i18n("Heart"), i18n("Rose"), i18n("Trillion"), i18n("Baguette"), i18n("Hexagonal"), i18n("Raw crystalline"),
+        i18n("Procedural irregular facets")}, 0);
+
+    // Stone settings: per material, like the fleck settings.
+    m_geologyGroup = new QWidget(group);
+    auto *geologyRows = new QFormLayout(m_geologyGroup);
+    geologyRows->setContentsMargins(0, 0, 0, 0);
+    m_geologyVariant = new QComboBox(m_geologyGroup);
+    m_geologyVariant->setObjectName(QStringLiteral("geology_variant"));
+    geologyRows->addRow(i18n("Variety"), m_geologyVariant);
+    const auto saveGeology = [this] {
+        if (m_loading) return;
+        const QString material = m_shaderSelector->currentData().toString();
+        auto values = m_geology.value(material).toObject();
+        values[QStringLiteral("variant")] = std::max(0, m_geologyVariant->currentIndex());
+        for (size_t i = 0; i < m_geologyFields.size(); ++i) {
+            const auto &parameter = GlassMaterials::geologyParameters[i + 1];
+            const double shown = m_geologyFields[i]->value();
+            values[QLatin1String(parameter.key)] = i == 0 ? shown : shown / 100.;
+        }
+        m_geology[material] = values;
+        setNeedsSave(true);
+    };
+    connect(m_geologyVariant, &QComboBox::currentIndexChanged, this, saveGeology);
+    const QStringList geologyLabels{i18n("Pattern scale"), i18n("Structure"), i18n("Translucency"),
+        i18n("Polish"), i18n("Conchoidal fracture")};
+    const QStringList geologyTips{
+        i18n("Size of grains, veins, bands and inclusions."),
+        i18n("Strength of the stone’s own structure: inclusions in gems, veins in marble, banding in onyx and obsidian, grain contrast in granite. 50% is the stone’s natural look."),
+        i18n("How much light passes through the stone. 50% is the stone’s natural translucency."),
+        i18n("Surface finish, from rough to mirror polished. 50% is the stone’s usual finish."),
+        i18n("Shell-shaped ripples of a broken glassy surface.")};
+    for (size_t i = 0; i < m_geologyFields.size(); ++i) {
+        const auto &parameter = GlassMaterials::geologyParameters[i + 1];
+        auto *field = new QDoubleSpinBox(m_geologyGroup);
+        m_geologyFields[i] = field;
+        field->setObjectName(QStringLiteral("geology_") + QLatin1String(parameter.key));
+        field->setDecimals(0);
+        const double unit = i == 0 ? 1 : 100;
+        field->setRange(parameter.minimum * unit, parameter.maximum * unit);
+        field->setSingleStep(i == 0 ? 4 : 5);
+        field->setSuffix(i == 0 ? QStringLiteral(" px") : QStringLiteral(" %"));
+        field->setToolTip(geologyTips.at(int(i)));
+        geologyRows->addRow(geologyLabels.at(int(i)), field);
+        connect(field, &QDoubleSpinBox::valueChanged, this, saveGeology);
+    }
+    form->addRow(m_geologyGroup);
     m_fleckGroup = new QWidget(group);
     auto *fleckRows = new QFormLayout(m_fleckGroup);
     fleckRows->setContentsMargins(0, 0, 0, 0);
@@ -517,6 +614,8 @@ void LiquidGlassEffectConfig::setupShaderControls(QVBoxLayout *layout, QWidget *
         amber->setVisible(model == GlassMaterials::Amber);
         ruby->setVisible(model == GlassMaterials::Ruby);
         showFleckSettings(model);
+        showGeologySettings(model);
+        m_gemCutGroup->setEnabled(model != GlassMaterials::Acrylic);
         const QSignalBlocker blocker(m_mineralTint);
         m_mineralTint->setValue(100 * GlassMaterials::mineralTintLightness(m_mineralTints, m_shaderSelector->currentData().toString()));
         if (!m_loading) setNeedsSave(true);
@@ -542,6 +641,51 @@ void LiquidGlassEffectConfig::showFleckSettings(int model)
         m_fleckFields[i]->setValue(100 * parameters[i].read(values));
         m_fleckFields[i]->setEnabled(i >= 2 || m_fleckStriations->isChecked());
     }
+}
+
+static QStringList geologyVariantNames(int model)
+{
+    using namespace GlassMaterials;
+    switch (model) {
+    case Topaz: return {i18n("Imperial"), i18n("Golden"), i18n("Sherry")};
+    case Tourmaline: return {i18n("Watermelon"), i18n("Green (verdelite)"), i18n("Pink (rubellite)"), i18n("Neon blue (Paraíba)")};
+    case Quartz: return {i18n("Clear"), i18n("Rutilated"), i18n("Phantom")};
+    case Granite: return {i18n("Gray"), i18n("Pink"), i18n("Black"), i18n("Red")};
+    case Marble: return {i18n("White"), i18n("Black"), i18n("Green"), i18n("Pink"), i18n("Golden"), i18n("Multicolored")};
+    case Slate: return {i18n("Blue-gray"), i18n("Green"), i18n("Plum"), i18n("Black")};
+    case Sandstone: return {i18n("Buff"), i18n("Red"), i18n("Banded desert")};
+    case Onyx: return {i18n("Black and white"), i18n("Honey"), i18n("Green")};
+    case TigerEye: return {i18n("Golden"), i18n("Blue (hawk’s eye)"), i18n("Red")};
+    case Jasper: return {i18n("Red"), i18n("Picture"), i18n("Ocean")};
+    case Geode: return {i18n("Quartz"), i18n("Amethyst"), i18n("Agate-filled")};
+    default: return {};
+    }
+}
+
+void LiquidGlassEffectConfig::showGeologySettings(int model)
+{
+    const bool visible = GlassMaterials::hasGeology(model);
+    m_geologyGroup->setVisible(visible);
+    if (!visible) return;
+    const auto values = m_geology.value(GlassMaterials::shaderKeys.at(model)).toObject();
+    const auto parameters = GlassMaterials::geologyDefaults(model);
+    const auto names = geologyVariantNames(model);
+    Q_ASSERT(names.size() == GlassMaterials::geologyVariantCount(model));
+    const QSignalBlocker variantBlocker(m_geologyVariant);
+    m_geologyVariant->clear();
+    m_geologyVariant->addItems(names);
+    m_geologyVariant->setCurrentIndex(names.isEmpty() ? -1 : qRound(parameters[0].read(values)));
+    auto *rows = static_cast<QFormLayout *>(m_geologyGroup->layout());
+    rows->setRowVisible(m_geologyVariant, !names.isEmpty());
+    for (size_t i = 0; i < m_geologyFields.size(); ++i) {
+        const QSignalBlocker fieldBlocker(m_geologyFields[i]);
+        m_geologyFields[i]->setValue((i == 0 ? 1 : 100) * parameters[i + 1].read(values));
+    }
+    // Fracture is a property of glassy stones.
+    using namespace GlassMaterials;
+    const bool glassy = model == Obsidian || (model >= SnowflakeObsidian && model <= LibyanDesertGlass)
+        || (model >= Diamond && model <= SmokyQuartz);
+    rows->setRowVisible(m_geologyFields[4], glassy);
 }
 
 static QStringList familiesFor(int model)
@@ -610,6 +754,7 @@ QJsonObject LiquidGlassEffectConfig::shaderProfiles() const
     }
     profiles[QStringLiteral("mineralTints")] = m_mineralTints;
     profiles[QStringLiteral("flecks")] = m_flecks;
+    profiles[QStringLiteral("geology")] = m_geology;
     return profiles;
 }
 
@@ -664,11 +809,15 @@ void LiquidGlassEffectConfig::showProfile(const QJsonObject &profile)
     restore(QStringLiteral("retro"), GlassMaterials::retroParameters);
     restore(QStringLiteral("jade"), GlassMaterials::jadeParameters);
     restore(QStringLiteral("patina"), GlassMaterials::patinaParameters);
+    restore(QStringLiteral("gemcut"), GlassMaterials::gemCutParameters);
     m_mineralTints = profile.value(QStringLiteral("shaderProfiles")).toObject().value(QStringLiteral("mineralTints")).toObject();
     m_flecks = profile.value(QStringLiteral("shaderProfiles")).toObject().value(QStringLiteral("flecks")).toObject();
+    m_geology = profile.value(QStringLiteral("shaderProfiles")).toObject().value(QStringLiteral("geology")).toObject();
     m_shaderSelector->setCurrentIndex(std::max(0, m_shaderSelector->findData(profile.value(GlassMaterials::shaderKey).toString())));
     m_shownShader = m_shaderSelector->currentData().toString();
     showFleckSettings(m_shaderSelector->currentIndex());
+    showGeologySettings(m_shaderSelector->currentIndex());
+    m_gemCutGroup->setEnabled(m_shaderSelector->currentIndex() != GlassMaterials::Acrylic);
     m_mineralTint->setValue(100 * GlassMaterials::mineralTintLightness(m_mineralTints, m_shaderSelector->currentData().toString()));
     m_loading = false;
 }
@@ -748,7 +897,8 @@ void LiquidGlassEffectConfig::defaults()
     next[QStringLiteral("geometry")] = GlassMaterials::geometryFrom({}, values);
     auto profiles = next.value(QStringLiteral("shaderProfiles")).toObject();
     for (const auto &family : familiesFor(model)) profiles.remove(family);
-    for (const auto &perShader : {QStringLiteral("mineralTints"), QStringLiteral("flecks")}) {
+    profiles.remove(QStringLiteral("gemcut"));
+    for (const auto &perShader : {QStringLiteral("mineralTints"), QStringLiteral("flecks"), QStringLiteral("geology")}) {
         auto entries = profiles.value(perShader).toObject();
         entries.remove(key);
         profiles[perShader] = entries;
@@ -841,7 +991,9 @@ void LiquidGlassEffectConfig::save()
 // glass. Runs only on Apply, so nothing changes the scheme behind the user.
 void LiquidGlassEffectConfig::matchColorScheme(int model)
 {
-    const int lightness = GlassMaterials::materialLightness(model);
+    const auto geology = m_geology.value(GlassMaterials::shaderKeys.at(model)).toObject();
+    const int lightness = GlassMaterials::materialLightness(model,
+        GlassMaterials::geologyDefaults(model)[0].read(geology));
     if (lightness < 0) return;
     const bool light = lightness == 1;
     const bool isLight = qApp->palette().color(QPalette::Window).lightnessF() >= .5;

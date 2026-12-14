@@ -409,6 +409,8 @@ BlurEffect::BlurEffect()
         m_roundedOnscreenPass.opticalExtraLocation = m_roundedOnscreenPass.shader->uniformLocation("opticalExtra");
         m_roundedOnscreenPass.opticalTimeLocation = m_roundedOnscreenPass.shader->uniformLocation("opticalTime");
         m_roundedOnscreenPass.opticalHostLocation = m_roundedOnscreenPass.shader->uniformLocation("opticalHost");
+        m_roundedOnscreenPass.opticalCutLocation = m_roundedOnscreenPass.shader->uniformLocation("opticalCut");
+        m_roundedOnscreenPass.opticalCutOpticsLocation = m_roundedOnscreenPass.shader->uniformLocation("opticalCutOptics");
         m_roundedOnscreenPass.edgeLensDepthLocation = m_roundedOnscreenPass.shader->uniformLocation("edgeLensDepth");
         m_roundedOnscreenPass.dockSurfaceLocation = m_roundedOnscreenPass.shader->uniformLocation("dockSurface");
         m_roundedOnscreenPass.highlightWidthLocation = m_roundedOnscreenPass.shader->uniformLocation("highlightWidth");
@@ -2559,6 +2561,8 @@ void BlurEffect::blur(
             shader->setUniform(m_roundedOnscreenPass.opticalSurfaceLocation, material.shader.surface);
             shader->setUniform(m_roundedOnscreenPass.opticalFlecksLocation, material.shader.flecks);
             shader->setUniform(m_roundedOnscreenPass.opticalGemstoneLocation, material.shader.gemstone);
+            shader->setUniform(m_roundedOnscreenPass.opticalCutLocation, material.shader.cut);
+            shader->setUniform(m_roundedOnscreenPass.opticalCutOpticsLocation, material.shader.cutOptics);
             if (animatedMaterial || GlassMaterials::hasDetail(opticalModel)) {
                 // Eyes and wildlife live on one surface, the dock or panel,
                 // so the desktop has a single pair of eyes and one shoal.

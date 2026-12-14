@@ -60,10 +60,12 @@ out vec4 fragColor;
 #include "gemstone-optics.glsl"
 #include "opal-material.glsl"
 #include "mineral-material.glsl"
+#include "geological-material.glsl"
 #include "slime.glsl"
 #include "riptide.glsl"
 #include "retro.glsl"
 #include "animated-material.glsl"
+#include "gem-cut.glsl"
 #include "optical-material.glsl"
 
 void main()

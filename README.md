@@ -28,6 +28,9 @@ same shader code the desktop uses. Click one for a close-up. It needs WebGL 2.
 | SlimeGL (animated) | Swirling ectoplasm with drips, bubbles and a pair of eyes that wander along the dock |
 | RiptideGL (animated) | Ocean surface with waves, caustics, foam, wildlife and weather |
 | RetroGL (animated) | Eight miniature games that play themselves, with 1-bit or 2-bit palettes and CRT effects |
+| DiamondGL, EmeraldGL, AmethystGL, AquamarineGL, TopazGL, GarnetGL, TourmalineGL, AlexandriteGL, CitrineGL, QuartzGL, Rose QuartzGL, Smoky QuartzGL | Gemstones with their own refractive index, dispersion, colour zoning and inclusions; alexandrite shifts colour with the backdrop |
+| Snowflake ObsidianGL, Rainbow ObsidianGL, MoldaviteGL, TektiteGL, Libyan Desert GlassGL, PumiceGL | Natural glasses: flakes, iridescent sheen, bubbles, sculpted surfaces and frothy vesicles |
+| GraniteGL, MarbleGL, BasaltGL, SlateGL, SandstoneGL, TravertineGL, OnyxGL, MalachiteGL, Lapis LazuliGL, Tiger EyeGL, JasperGL, GeodeGL, PyriteGL, BismuthGL | Rocks and minerals built from grains, veins, bands, cleavage, crystals and metallic lustre |
 
 SlimeGL has four presets, RiptideGL five (Tropical Lagoon, Open Ocean,
 Midnight Ocean, Raging Riptide, Glassy Sea) and RetroGL four. RetroGL's games
@@ -35,6 +38,17 @@ Midnight Ocean, Raging Riptide, Glassy Sea) and RetroGL four. RetroGL's games
 builder, artillery) are simulations run at 15 steps per second, not recordings. Animated materials repaint the
 surfaces they cover at their update rate, 30 per second by default, and stop
 when animation is switched off.
+
+Any material except classic glass can be cut like a gemstone: the **Gem cut**
+group on the Glass tab offers round brilliant, princess, emerald, Asscher,
+cushion, radiant, oval, pear, marquise, heart, rose, trillion, baguette,
+hexagonal, raw crystals and irregular facets. A cut either fits one stone to
+the surface or repeats stones at a chosen size. Each facet refracts, reflects
+and disperses light on its own, with total internal reflection inside the
+stone. Granite, marble, slate, topaz, quartz, sandstone, onyx, tiger eye,
+jasper, geode and tourmaline have several varieties, picked under **Material
+detail**, where every geological material also has pattern scale, structure,
+translucency and polish.
 
 ## What is in the box
 

@@ -20,10 +20,12 @@ set(LIQUIDGLASS_SHADER_INCLUDES
     fleck-optics.glsl
     gemstone-optics.glsl
     mineral-material.glsl
+    geological-material.glsl
     slime.glsl
     riptide.glsl
     retro.glsl
     animated-material.glsl
+    gem-cut.glsl
     optical-material.glsl
 )
 
