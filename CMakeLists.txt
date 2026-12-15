@@ -21,6 +21,7 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${ECM_MODULE_PATH} ${ECM_KDE_MODULE_D
 option(GLASS_WAYLAND "Build the KWin Wayland effect if available." ON)
 option(GLASS_X11 "Build the KWin X11 effect if available." ON)
 option(MINERALGL_PACKAGE_MANAGED "Leave updates to the package manager." OFF)
+option(MINERALGL_MESH_CURSOR "Build the Mineral Kite Wayland pointer effect and cursor theme." OFF)
 
 include(FeatureSummary)
 include(KDEInstallDirs)
@@ -156,6 +157,12 @@ endif()
 
 add_subdirectory(effect)
 add_subdirectory(widgets)
+if(MINERALGL_MESH_CURSOR)
+    if(NOT GLASS_KWIN_68_WAYLAND)
+        message(FATAL_ERROR "Mineral Kite requires KWin 6.8+ on Wayland.")
+    endif()
+    add_subdirectory(cursor)
+endif()
 install(FILES LICENSE NOTICE.md licenses/GPL-2.0.txt licenses/AGPL-3.0.txt
     DESTINATION "${KDE_INSTALL_DATADIR}/licenses/mineralGL")
 

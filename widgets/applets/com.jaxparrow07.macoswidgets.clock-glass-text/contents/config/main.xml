@@ -6,6 +6,12 @@
     <kcfgfile name=""/>
 
     <group name="General">
+        <entry name="meshDepth" type="Int">
+            <default>0</default><min>0</min><max>100</max>
+        </entry>
+        <entry name="meshTessellation" type="Int">
+            <default>4</default><min>1</min><max>8</max>
+        </entry>
         <!-- Index into the glyph-font list (see ConfigAppearance.qml / main.qml).
              0 = SF Pro Soft (default). The day label font is fixed separately. -->
         <entry name="glyphFont" type="Int">

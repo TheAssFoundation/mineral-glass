@@ -10,6 +10,8 @@ layout(binding = 4) uniform sampler2D maskTex;
 void main()
 {
     vec2 uv = qt_TexCoord0;
+    // Derivatives must run before the mask's non-uniform early return.
+    vec3 facet = widgetFaceNormal();
     // Retain the original glyph alpha and use the distance texture only
     // for optical bands. Nothing extends outside the antialiased letters.
     float mask = texture(maskTex, uv).a;
@@ -21,5 +23,5 @@ void main()
     vec2 normal = shape.rg * 2.0 - 1.0;
     normal = dot(normal, normal) > 1e-4 ? normalize(normal) : vec2(0.0, -1.0);
     float distanceToEdge = (shape.b - .5) * 2.0 * sdfRange;
-    fragColor = vec4(sharedWallpaperColor(uv, distanceToEdge, normal), 1.0) * (mask * qt_Opacity);
+    fragColor = vec4(sharedWallpaperColor(uv, distanceToEdge, normal, facet), 1.0) * (mask * qt_Opacity);
 }

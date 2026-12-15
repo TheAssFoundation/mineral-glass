@@ -35,8 +35,21 @@ vec3 lgOpticalBackdrop(vec2 topLeftUV)
 #define rgbDriftStrength (wallpaperBands.w * wallpaperDpr)
 #include "optical-material.glsl"
 
-vec3 sharedWallpaperColor(vec2 uv, float distanceToEdge, vec2 normal)
+vec3 widgetFaceNormal()
 {
+    if (meshInfo.z <= 0.0) return vec3(0., 0., 1.);
+    vec3 n = cross(dFdx(meshPosition), dFdy(meshPosition));
+    if (abs(n.z) < 1e-9) return vec3(0., 0., 1.);
+    return normalize(n.z < 0.0 ? -n : n);
+}
+
+vec3 sharedWallpaperColor(vec2 uv, float distanceToEdge, vec2 normal, vec3 facet)
+{
+    if (meshInfo.z > 0.0) {
+        // Offset the optical lookup, never the text mask or interactive content.
+        float travel = min(20., 0.11 * min(size.x, size.y));
+        uv = clamp(uv - facet.xy * travel / max(size, vec2(1.)), 0., 1.);
+    }
     const float epsilon = 0.0001;
     vec2 deviceSize = size * wallpaperDpr;
     float inside = max(0.0, -distanceToEdge);
@@ -62,6 +75,14 @@ vec3 sharedWallpaperColor(vec2 uv, float distanceToEdge, vec2 normal)
     vec4 tint = lgGradient(uv.y, finish.x, gradientTop, gradientCenter, gradientBottom);
     color = color * (1.0 - tint.a) + tint.rgb;
     color = mix(color, finishTint, finish.y);
+    if (meshInfo.z > 0.0) {
+        // Light the actual triangle planes before the existing ink guard.
+        float key = dot(facet.xy, vec2(-0.74, -0.67));
+        float rim = 1.0 - facet.z;
+        float glint = pow(max(0.0, dot(facet, normalize(vec3(-.34, -.39, 1.)))), 36.0);
+        color *= 1.0 + .65 * key - .26 * rim;
+        color += vec3(.81, .93, 1.) * (.15 * max(key, 0.) + .21 * rim + .38 * glint * meshInfo.z);
+    }
     if (opticalModel != 0 && hasWallpaper) {
         color = lgOpticalInkContrast(color, adaptiveContrast != 0);
     } else if (adaptiveContrast != 0) {

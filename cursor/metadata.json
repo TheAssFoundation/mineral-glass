@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Authors": [{"Name": "Mineral Glass contributors"}],
+        "Category": "Appearance",
+        "Description": "Tilt the Mineral Kite Mesh pointer with mouse motion.",
+        "EnabledByDefault": false,
+        "License": "GPL-3.0",
+        "Name": "Mineral Kite Tilt"
+    }
+}

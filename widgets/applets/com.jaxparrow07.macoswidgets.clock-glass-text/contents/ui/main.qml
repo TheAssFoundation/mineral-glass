@@ -100,6 +100,8 @@ PlasmoidItem {
             // the optional text overlay (textTint/textColor), not a glass tint.
             useLightInk: !colors.effectiveLight
             tint: colors.glassTint
+            meshDepth: plasmoid.configuration.meshDepth
+            meshTessellation: plasmoid.configuration.meshTessellation
             realtimeRefraction: plasmoid.configuration.realtimeRefraction
         }
 

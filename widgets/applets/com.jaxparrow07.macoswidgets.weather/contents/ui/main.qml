@@ -63,6 +63,8 @@ PlasmoidItem {
             roundness: plasmoid.configuration.roundnessX10 / 10
             useLightInk: !colors.effectiveLight
             tint: colors.glassTint
+            meshDepth: plasmoid.configuration.meshDepth
+            meshTessellation: plasmoid.configuration.meshTessellation
             realtimeRefraction: plasmoid.configuration.realtimeRefraction
         }
 

@@ -35,6 +35,8 @@ Item {
     property color tint: useLightInk ? "black" : "white"
     property bool useLightInk: true
     property bool realtimeRefraction: false
+    property alias meshDepth: glassShader.meshDepth
+    property alias meshTessellation: glassShader.meshTessellation
 
     // px span packed into the SDF texture's distance channel. Must comfortably
     // exceed refractThickness so the edge band is fully represented.
@@ -231,10 +233,6 @@ Item {
             function onHeightChanged() { glass.invalidateBackdrop() }
             function onRealtimeRefractionChanged() { glass.invalidateBackdrop() }
             function onBlurOffsetChanged() { glass.invalidateBackdrop() }
-            function onRefractIORChanged() { glass.invalidateBackdrop() }
-            function onRefractScaleChanged() { glass.invalidateBackdrop() }
-            function onSolidModeChanged() { glass.invalidateBackdrop() }
-            function onSpecStrengthChanged() { glass.invalidateBackdrop() }
             function onVisibleChanged() { if (glass.visible) glass.invalidateBackdrop() }
         }
     }

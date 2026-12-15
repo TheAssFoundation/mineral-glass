@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Generated from the local Git commit by package-mesh.sh.
+pkgname=mineral-glass-mesh-git
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Mineral Glass for Plasma Wayland with mesh widgets and Mineral Kite Tilt'
+arch=('x86_64')
+url='https://github.com/TheAssFoundation/mineral-glass'
+license=('GPL-3.0-only' 'AGPL-3.0-or-later' 'GPL-2.0-or-later')
+provides=("mineral-glass=$pkgver")
+conflicts=('mineral-glass')
+depends=('kwin>=6.8' 'kdecoration' 'plasma-workspace' 'libplasma' 'breeze'
+         'libksysguard' 'plasma5support' 'kdeclarative' 'kitemmodels' 'kirigami'
+         'qt6-base' 'qt6-declarative' 'kconfig' 'kcoreaddons' 'ki18n' 'kcmutils'
+         'knotifications' 'kwidgetsaddons' 'kwindowsystem' 'libepoxy' 'libxcb'
+         'libx11' 'libglvnd' 'glibc' 'gcc-libs')
+makedepends=('cmake' 'extra-cmake-modules' 'ninja' 'qt6-shadertools' 'qt6-tools'
+             'python' 'mesa' 'vulkan-headers' 'vulkan-icd-loader' 'libdrm' 'wayland'
+             'kconfigwidgets' 'kcrash' 'kglobalaccel' 'kguiaddons' 'kio' 'kservice')
+source=('mineral-glass.tar')
+sha256sums=('@SHA256@')
+
+build() {
+    cmake -S mineral-glass -B build -G Ninja \
+        -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \
+        -DKDE_INSTALL_PLUGINDIR=/usr/lib/qt6/plugins -DKDE_INSTALL_QMLDIR=/usr/lib/qt6/qml \
+        -DGLASS_WAYLAND=ON -DGLASS_X11=OFF -DMINERALGL_PACKAGE_MANAGED=ON \
+        -DMINERALGL_MESH_CURSOR=ON -DMINERAL_KITE_GEM=@GEM@
+    cmake --build build --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-4}"
+}
+
+check() {
+    python mineral-glass/packaging/check-mesh.py mineral-glass build/cursor/@GEM@
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+    local data="$pkgdir/usr/share" plugins="$pkgdir/usr/lib/qt6/plugins/kwin/effects"
+    local qml="$pkgdir/usr/lib/qt6/qml/org/mineralgl" applet
+    test -s "$plugins/plugins/mineralkite.so"
+    test -s "$plugins/plugins/liquidglass.so"
+    test -s "$plugins/configs/kwin_liquidglass_config.so"
+    test -s "$qml/qmldir"
+    test -s "$qml/libmineralglwidgets.so"
+    test -s "$data/mineral-glass/package-managed"
+    test -s "$data/icons/MineralKiteMesh/cursors/left_ptr"
+    test -s "$data/plasma/plasmoids/com.jaxparrow07.macoswidgets.clock-glass-text/contents/ui/main.qml"
+    for applet in mineral-glass/widgets/applets/* mineral-glass/widgets/local.liquidsystemload mineral-glass/widgets/org.mineralgl.settings; do
+        test -s "$data/plasma/plasmoids/${applet##*/}/metadata.json"
+    done
+}

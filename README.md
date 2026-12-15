@@ -11,6 +11,64 @@ and every surface follows it.
 **[Open the live demo ↗](https://theassfoundation.github.io/mineral-glass/demo/)** · every material rendered in your browser by the
 same shader code the desktop uses. Click one for a close-up. It needs WebGL 2.
 
+## Test the mesh widgets and Mineral Kite
+
+On Arch or CachyOS x86-64 with Plasma Wayland and KWin 6.8+, build this branch
+as a regular user with Git and base-devel installed. Use a separate checkout
+to keep local work intact.
+
+```bash
+git clone --single-branch --branch mesh-widgets-kite https://github.com/TheAssFoundation/mineral-glass.git mineral-glass-mesh
+cd mineral-glass-mesh
+./package-mesh.sh --install
+```
+
+The script packages the checked-out commit. It skips uncommitted edits and
+prints the cache directory containing the archive, checksum in the PKGBUILD
+and finished package. Run `./package-mesh.sh` for a build without installing
+the result. Both modes let makepkg prompt for missing dependencies.
+`./package-mesh.sh --prepare` exports just the sources and recipe.
+The standalone `install.sh` tracks main and will skip this branch.
+
+**The test package replaces the AUR mineral-glass package.** Review the
+pacman conflict prompt. If you have the older standalone install, disable
+its updater as described under [Install and update](#install-and-update)
+and resolve any unowned file conflicts before switching. Your layout,
+plasmoid IDs and personal configuration stay in place. The script warns
+about user-local widget copies that could take precedence.
+
+After installing, log out and back in.
+
+1. In System Settings → Cursors select **Mineral Kite Mesh**. Enable
+   **Mineral Kite Tilt** in Desktop Effects. Turn the effect off for a
+   stationary gem. Other pointers inherit Breeze.
+2. Keep **Mineral Glass** enabled in Desktop Effects. Use an existing **Glass
+   Text Clock** or add one from Add Widgets. The day and time share the
+   live Mineral Glass material. Switch materials to check the effect.
+3. Open a widget's Appearance page (Glass on Liquid System Load). Try
+   **Mesh depth 55%** and **Tessellation 4**. Drag a corner, then compare
+   levels 1 and 8. The higher levels add smaller triangles. Depth zero
+   restores the flat two-triangle surface. These settings are per instance
+   and independent of the global Gem cut. All 15 glass widgets are included.
+
+The widget shader builds relief on a resizable grid, capped at 128 cells
+per axis, and lights the triangle normals. Text masks and click targets stay
+in the original plane. Static materials need no animation timer for this.
+
+The build renders the original 11-vertex, 18-triangle Kite with Mesa EGL
+at 13 tilt angles and eight cursor sizes. The KWin effect selects a pose
+when you move the mouse and returns to neutral at rest. It only changes
+KWin-managed arrows in this theme. Applications supplying their own cursor
+surfaces can show a static pointer. The cursor lighting is baked and does
+not sample the desktop. Sapphire is the default. Rebuild with
+`KITE_GEM=amethyst ./package-mesh.sh --install` for another gem.
+The other options are `tourmaline` and `sunstone`.
+
+To update, run `git pull --ff-only && ./package-mesh.sh --install` from
+this checkout. Rebuild after KWin ABI changes. To go back, disable the tilt
+effect, select Breeze cursors, reinstall `mineral-glass` from the AUR with
+`paru -S mineral-glass`, and log out and back in.
+
 ## Materials
 
 | Material | Look |

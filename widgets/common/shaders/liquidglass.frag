@@ -33,6 +33,8 @@ vec3 roundedSurface(vec2 p)
 void main()
 {
     vec2 uv = qt_TexCoord0;
+    // Derivatives must run before the mask's non-uniform early return.
+    vec3 facet = widgetFaceNormal();
     vec3 shape = roundedSurface((uv - .5) * size);
     float feather = max(fwidth(shape.x) * .5, .15);
     float mask = 1.0 - smoothstep(-feather, feather, shape.x);
@@ -40,6 +42,6 @@ void main()
         fragColor = vec4(0.0);
         return;
     }
-    vec3 col = sharedWallpaperColor(uv, shape.x, shape.yz);
+    vec3 col = sharedWallpaperColor(uv, shape.x, shape.yz, facet);
     fragColor = vec4(col, 1.0) * (mask * qt_Opacity);
 }
