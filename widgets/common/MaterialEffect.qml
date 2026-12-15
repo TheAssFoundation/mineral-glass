@@ -4,6 +4,19 @@ import QtQuick
 ShaderEffect {
     id: effect
 
+    // Logical coordinates keep density independent of the output DPR. Only
+    // resize or changing the level retessellates an active surface.
+    property int meshDepth: 0
+    property int meshTessellation: 4
+    readonly property int meshPitch: [80, 60, 44, 32, 23, 16, 11, 8][Math.max(1, Math.min(8, meshTessellation)) - 1]
+    readonly property size meshCells: meshDepth <= 0 ? Qt.size(1, 1) : Qt.size(
+        Math.max(4, Math.min(128, 2 + Math.ceil(size.width / meshPitch))),
+        Math.max(4, Math.min(128, 2 + Math.ceil(size.height / meshPitch))))
+    readonly property vector3d meshInfo: Qt.vector3d(meshCells.width, meshCells.height,
+                                                     Math.max(0, Math.min(100, meshDepth)) / 100)
+    mesh: GridMesh { resolution: effect.meshCells }
+    vertexShader: Qt.resolvedUrl("shaders/widget-mesh.vert.qsb")
+
     required property bool useLightInk
     required property bool hasWallpaper
     property vector2d uvOffset: Qt.vector2d(0, 0)

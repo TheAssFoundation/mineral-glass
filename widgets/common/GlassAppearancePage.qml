@@ -6,6 +6,8 @@ import org.kde.kirigami as Kirigami
 
 Kirigami.FormLayout {
     id: page
+    property alias cfg_meshDepth: relief.value
+    property alias cfg_meshTessellation: detail.value
     property alias cfg_cornerRadius: radius.value
     property alias cfg_roundnessX10: roundness.value
     property alias cfg_realtimeRefraction: live.checked
@@ -30,6 +32,29 @@ Kirigami.FormLayout {
         Kirigami.FormData.label: qsTr("Corner shape:")
         from: 20
         to: 100
+    }
+    MeshSlider {
+        id: relief
+        caption: qsTr("Mesh depth")
+        Kirigami.FormData.label: caption
+        maximum: 100
+        suffix: "%"
+    }
+    MeshSlider {
+        id: detail
+        caption: qsTr("Tessellation")
+        Kirigami.FormData.label: caption
+        minimum: 1
+        maximum: 8
+        value: 4
+        enabled: relief.value > 0
+    }
+    QQC2.Label {
+        text: relief.value > 0
+            ? qsTr("Higher tessellation makes smaller facets. The grid follows the widget size.")
+            : qsTr("Raise mesh depth to enable facets. Zero keeps the original glass.")
+        wrapMode: Text.WordWrap
+        Layout.maximumWidth: 340
     }
     QQC2.CheckBox {
         id: live

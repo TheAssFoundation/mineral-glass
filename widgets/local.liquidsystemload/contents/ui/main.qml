@@ -36,6 +36,8 @@ PlasmoidItem {
             radius: root.settings.cornerRadius
             useLightInk: root.lightInk
             tint: useLightInk ? "black" : "white"
+            meshDepth: root.settings.meshDepth
+            meshTessellation: root.settings.meshTessellation
             realtimeRefraction: root.settings.liveWallpaper
         }
 

@@ -29,6 +29,8 @@ Item {
     property color tint: useLightInk ? "black" : "white"
     property bool useLightInk: true
     property bool realtimeRefraction: false
+    property alias meshDepth: glassShader.meshDepth
+    property alias meshTessellation: glassShader.meshTessellation
     // Optional source for embedders; normal applets use their containment.
     property Item wallpaperSource: null
     property vector4d overlayDarken: Qt.vector4d(0, 0, 0, 0)

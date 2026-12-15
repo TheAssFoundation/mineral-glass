@@ -28,8 +28,10 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    for shader in sorted(SHADERS.glob("*.frag")):
+    for shader in sorted([*SHADERS.glob("*.frag"), *SHADERS.glob("*.vert")]):
         source = args.output / shader.name
         source.write_text(expand(shader))
-        subprocess.run([args.qsb, "--qsbversion", "64", "--glsl", "300 es,150,330",
+        # Qt Quick also needs the batchable vertex variant.
+        flags = ["-b"] if shader.suffix == ".vert" else []
+        subprocess.run([args.qsb, *flags, "--qsbversion", "64", "--glsl", "300 es,150,330",
                         "-o", str(source) + ".qsb", str(source)], check=True)

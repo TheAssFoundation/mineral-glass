@@ -2,7 +2,8 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 set(CMAKE_AUTOMOC ON)
 
 set(shader_output "${CMAKE_CURRENT_BINARY_DIR}/shaders")
-file(GLOB widget_shaders CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/common/shaders/*.frag")
+file(GLOB widget_shaders CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/common/shaders/*.frag"
+    "${CMAKE_CURRENT_SOURCE_DIR}/common/shaders/*.vert")
 file(GLOB widget_includes CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/common/shaders/*.glsl"
     "${CMAKE_CURRENT_SOURCE_DIR}/../effect/shaders/*.glsl")
 foreach(shader IN LISTS widget_shaders)
@@ -17,7 +18,7 @@ add_custom_command(OUTPUT ${shader_binaries}
 
 set(qml_output "${CMAKE_CURRENT_BINARY_DIR}/qml/org/mineralgl")
 set(qml_sources common/LiquidGlass.qml common/TextGlass.qml common/MaterialEffect.qml
-    common/WidgetColors.qml common/GlassAppearancePage.qml)
+    common/WidgetColors.qml common/GlassAppearancePage.qml common/MeshSlider.qml)
 foreach(qml IN LISTS qml_sources)
     get_filename_component(name "${qml}" NAME)
     set_source_files_properties("${qml}" PROPERTIES QT_RESOURCE_ALIAS "${name}")

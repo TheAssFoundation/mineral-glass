@@ -9,6 +9,9 @@ mineralGL/
 ├── SESSION.md               Development and validation notes
 ├── FILETREE.md              This file
 ├── install.sh               Installer and updater (curl one-liner, daily timer off by default, tray shortcut)
+├── package-mesh.sh          Export this commit and build the Arch test package
+├── packaging/               PKGBUILD template and widget and cursor checks
+├── cursor/                  KWin tilt effect and offscreen Mineral Kite mesh renderer
 ├── CMakeLists.txt           Plasma build and install entry point
 ├── docs/                    Demo screenshot and test renders
 ├── demo/                    Live WebGL demo of every material (GitHub Pages)
@@ -39,7 +42,7 @@ mineralGL/
 └── widgets/
     ├── build_widget_shaders.py  Bakes the shared GLSL for Qt Quick
     ├── wallpaper-material.glsl  Qt Quick sampling and material pass
-    ├── common/              LiquidGlass, TextGlass, MaterialEffect, WidgetColors, shaders
+    ├── common/              LiquidGlass, TextGlass, MaterialEffect, MeshSlider, WidgetColors, shaders
     ├── applets/             Calendar, clocks, music, photos, timer, weather
     ├── local.liquidsystemload/  CPU, GPU and RAM widget
     └── org.mineralgl.settings/  Tray shortcut to the settings module
