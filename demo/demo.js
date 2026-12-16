@@ -9,7 +9,7 @@ import { riptideRanges, riptideChecks } from "./mineralGL/riptide-settings.js";
 import { retroRanges } from "./mineralGL/retro-settings.js";
 import { jadeRanges, patinaRanges } from "./mineralGL/mineral-detail-settings.js";
 import { createArcade } from "./mineralGL/retro-games.js";
-import { SharedGlass, loadSharedShader } from "./mineralGL/shared-glass.js";
+import { SharedGlass, loadSharedShader, loadChapterShader } from "./mineralGL/shared-glass.js";
 import { sharedMaterials, gemCuts, uniformsFor, isLight } from "./mineralGL/shared-materials.js";
 import { createClock } from "./clock.js";
 import { createCursors } from "./cursors.js";
@@ -166,7 +166,7 @@ const elders = [
   { name: "RetroGL", note: "An arcade inside", kind: "retro", settings: { material: "mineral", mineralProfile: "retro" } },
 ];
 
-async function startElders() {
+async function startElders(schedule) {
   const WIDTH = 1200, HEIGHT = 760;
   const stage = document.querySelector("#stage");
   const frame = document.querySelector("#frame");
@@ -181,9 +181,7 @@ async function startElders() {
     ["mineralGL/retro.glsl", "prepareRetro"],
   ];
   for (const [url, prepare] of shaders) {
-    const response = await fetch(new URL(url, import.meta.url));
-    if (!response.ok) throw new Error(`Could not load ${url} (${response.status})`);
-    renderer[prepare](await response.text());
+    renderer[prepare](await loadChapterShader(new URL(url, import.meta.url), new URL("../", import.meta.url)));
   }
   renderer.resize(WIDTH, HEIGHT, DPR);
 
@@ -205,9 +203,16 @@ async function startElders() {
     Object.assign(material, { button, layer, context: layer.getContext("bitmaprenderer"), seed: 17 + index * 7 });
   }
   const allButton = document.querySelector("#all");
+  const angleControl = document.querySelector("#labradorite-view");
+  const angle = angleControl.querySelector("input");
+  angle.addEventListener("input", () => {
+    angleControl.querySelector("output").value = angle.valueAsNumber.toFixed(2);
+    schedule();
+  });
   function select(index) {
     focused = index;
     allButton.hidden = index < 0;
+    angleControl.hidden = elders[index]?.settings.mineralProfile !== "labradorite";
     layout();
   }
   allButton.addEventListener("click", () => select(-1));
@@ -250,6 +255,7 @@ async function startElders() {
       for (const [index, material] of elders.entries()) {
         if (focused >= 0 && focused !== index) continue;
         const settings = { ...base, ...material.settings };
+        if (focused === index && settings.mineralProfile === "labradorite") settings.mineralViewAngle = angle.valueAsNumber;
         const [, , w, h] = material.box;
         if (material.kind === "retro" && focused === index) settings.retroPixel = h / arcade.height;
         const plate = { box: material.box, crop: material.crop, context: material.context };
@@ -615,7 +621,7 @@ async function start() {
   schedule();
 
   try {
-    elders = await startElders();
+    elders = await startElders(schedule);
     watch.observe(elders.frame);
     document.querySelector(".elder-controls").hidden = false;
   } catch (error) {

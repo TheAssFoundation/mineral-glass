@@ -156,7 +156,7 @@ inline constexpr std::array patinaParameters{
     Parameter{"opacity", .9, 0, 1, .01}, Parameter{"refraction", 1, 0, 2, .01},
     Parameter{"frost", 0, 0, 12, .1},
 };
-inline bool hasDetail(int model) { return model == Jade || model == Patina; }
+inline bool hasDetail(int model) { return model == Jade || model == Patina || model == Labradorite; }
 
 inline constexpr std::array retroParameters{
     Parameter{"genre", 8, 0, 8, 1},          // 0..7 one game, 8 rotates through all

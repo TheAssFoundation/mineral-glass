@@ -85,36 +85,6 @@ int geoLightness(int profile, int variant) {
   }
 }
 
-struct GeoCell {
-  float f1;     // distance to the nearest site
-  float f2;     // distance to the second nearest site
-  vec2 id;      // lattice cell of the nearest site
-  vec2 offset;  // from the point to the nearest site
-};
-
-// Cellular noise on a jittered lattice: grains, crystals, bubbles, clasts.
-GeoCell geoCells(vec2 p, float jitter) {
-  vec2 cell = floor(p);
-  GeoCell result = GeoCell(8., 8., vec2(0.), vec2(0.));
-  for (int j = -1; j <= 1; j++) {
-    for (int i = -1; i <= 1; i++) {
-      vec2 id = cell + vec2(float(i), float(j));
-      vec2 site = id + .5 + jitter * (vec2(mineralHash(id + 1.7), mineralHash(id + 9.3)) - .5);
-      vec2 offset = site - p;
-      float distance = length(offset);
-      if (distance < result.f1) {
-        result.f2 = result.f1;
-        result.f1 = distance;
-        result.id = id;
-        result.offset = offset;
-      } else if (distance < result.f2) {
-        result.f2 = distance;
-      }
-    }
-  }
-  return result;
-}
-
 vec3 geoSpectrum(float t) {
   return clamp(.5 + .5 * cos(6.2831853 * (t + vec3(0., .33, .67))), 0., 1.);
 }

@@ -45,10 +45,11 @@ mineralGL/
 │   │   ├── amber.webp       Amber cursors
 │   │   ├── emerald.webp     Emerald cursors
 │   │   └── ruby.webp        Ruby cursors
-│   ├── sync-from-fabgui.sh  Refreshes the files below from a FabGUI checkout
+│   ├── sync-from-fabgui.sh  Refreshes the FabGUI files except the local mineral shader adapter
 │   ├── liquidGL/fabgui-glass.js  FabGUI's WebGL renderer
 │   ├── mineralGL/           Profiles, settings, games and shader cores
-│   │   └── shared-glass.js  WebGL 2 adapter for the pane, mesh and text shaders
+│   │   ├── mineral.glsl     Chapter I mineral optics with the shared Labradorite include
+│   │   └── shared-glass.js  WebGL 2 adapter and shader include resolver
 │   └── opalGL/opal.glsl     Opal shader core
 ├── effect/                  KWin effect
 │   ├── effect.{cpp,h}       Backdrop capture, masks, material rendering, animation loop
@@ -59,6 +60,9 @@ mineralGL/
 │   ├── presets.json, glass.kcfg, glassconfig.kcfgc, metadata.json, liquidglass.qrc
 │   ├── kcm/                 Settings module
 │   └── shaders/             Blur, optics and material GLSL
+│       ├── mineral-material.glsl  Optical response of the original mineral profiles
+│       ├── crystal-plates.glsl    Shared crystal cells and Labradorite directional flash
+│       ├── geological-material.glsl  Gemstones, natural glasses and polished rocks
 │       ├── slime.glsl, riptide.glsl, retro.glsl  Animated cores shared with FabGUI
 │       └── animated-material.glsl  Host for the animated cores
 ├── shared/

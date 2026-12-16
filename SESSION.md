@@ -2,6 +2,33 @@
 
 ## Current build stage
 
+**2026-12-16: LabradoriteGL blue-fire preview, local review pending.**
+Branch `preview/labradorite-blue-fire-20261216` starts at `e012804`.
+The old flash followed smooth noise and disappeared across the flat
+interior at view angle +0.60. The revised shader uses the existing
+geological cell search, Jade/Patina grain helpers, chipped seams, parallel
+twins and a different reflection angle for each plate. KWin now sends
+the stable per-window seed for Labradorite. The One Pane, the Plasma
+widget and Chapter I all use the same `crystal-plates.glsl`. Open
+LabradoriteGL in Chapter I to try the View angle slider.
+
+- Built the KWin Wayland plugin and Qt Quick module. Validated the core
+  fragment shader and both widget material paths, including SPIR-V.
+  Rendered KWin's core vertex and fragment shaders offscreen on an RX
+  9070 XT: repeated views matched; changing the seed changed the stone.
+  160 draws at 900 × 540 averaged 0.087 ms before and 0.145 ms after.
+  This is an isolated shader measurement, not compositor performance.
+- Checked offscreen Vulkan widget renders at 1800 × 1080, straight on
+  and at +0.60, using a private dark profile. The first and last of
+  15 grabs matched for each view. Verified 55% mesh depth separately.
+- Chromium/WebGL 2: all 47 tiles loaded. With motion paused, the
+  41 angle stops from −1 to +1 produced distinct close-ups, and returning
+  to zero restored the original frame. Checked the phone-width controls
+  and Jade and Patina tiles against the baseline.
+- Next: review the paired widget, KWin and showcase renders and live
+  sweep locally with the owner. Publishing is paused for feedback.
+  No installation or live compositor replacement was performed.
+
 **2026-12-16: All-in-one [desktop showcase](https://theassfoundation.github.io/mineral-glass/demo/)
 for the signed 0.4.1 package.** Public baseline `538b9a8`. Documentation
 and GitHub Pages only. The README now links one 9.92-second LiquidGL

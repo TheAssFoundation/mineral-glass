@@ -108,9 +108,18 @@ async function expand(source, roots, seen = new Set()) {
   return (await Promise.all(parts)).join("");
 }
 
+function shaderRoots(repository) {
+  return { widgets: new URL("widgets/", repository), effect: new URL("effect/shaders/", repository) };
+}
+
+// Chapter I uses FabGUI's pane geometry but shares the desktop's crystal planes.
+export async function loadChapterShader(url, repository) {
+  return expand(await text(url), shaderRoots(repository));
+}
+
 export async function loadSharedShader(repository) {
   const folder = new URL("widgets/common/shaders/", repository);
-  const roots = { widgets: new URL("widgets/", repository), effect: new URL("effect/shaders/", repository) };
+  const roots = shaderRoots(repository);
   const [mesh, pane, glyph] = await Promise.all(["widget-mesh.vert", "liquidglass.frag", "liquidglasstext.frag"]
     .map((name) => text(new URL(name, folder))));
   const vertex = GRID + mesh.split('#include "widget-block.glsl"')[1];

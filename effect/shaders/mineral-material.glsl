@@ -442,6 +442,8 @@ MineralBody jadeBody(vec2 local, float pixelWidth, float seed, vec2 parallax, Mi
 }
 // --- end of JadeGL and PatinaGL detail -------------------------------------
 
+#include "crystal-plates.glsl"
+
 // Conchoidal fracture: shell-shaped ripple fronts spreading from scattered
 // impact points, as on a broken face of glass. Returns the relief's effect on
 // light (x, a multiplier around 1) and gloss (y), and how far the ripples
@@ -594,13 +596,7 @@ vec3 shadeMineral(vec2 local, float edgeDistance, vec2 normal, float pixelWidth,
       break;
     }
     case LABRADORITE: {
-      float groove = mineralGrain(vec2(p.x * 3.4 + p.y * 1.8, p.y * 6.2));
-      float lamellae = smoothstep(.33,.67,.67 * broad + .33 * groove);
-      float angle = viewAngle + .41 * normal.x * edge + .14 * (fine - .5);
-      float flash = 1. - smoothstep(.055,.31,abs(angle - (.42 * broad - .19)));
-      vec3 color = mix(vec3(.015,.22,.58), vec3(.015,.55,.34), smoothstep(.17,.65, fine));
-      color = mix(color, vec3(.63,.38,.025), .56 * smoothstep(.64,.91,groove));
-      internal = color * lamellae * flash * .69;
+      internal = labradoriteFlash(local, pixelWidth, seed, viewAngle + .41 * normal.x * edge, body, fill);
       break;
     }
     case OBSIDIAN: {
@@ -674,9 +670,9 @@ vec3 shadeMineral(vec2 local, float edgeDistance, vec2 normal, float pixelWidth,
     float compressed = min(lum, .105) + (.096 + .34 * rim) * (1. - exp(-7.5 * excess));
     color *= min(1., compressed / lum);
   } else {
-    // Patina may be brighter than the other dark minerals so turquoise reads
-    // as turquoise, while staying dark enough for light text.
-    float ceiling = pale ? 1. : profile == PATINA ? .27 + .31 * rim : .155 + .31 * rim;
+    // Give verdigris and labradorescence room above the dark stone base.
+    float limit = profile == PATINA ? .27 : profile == LABRADORITE ? .23 : .155;
+    float ceiling = pale ? 1. : limit + .31 * rim;
     color *= min(1., ceiling / lum);
   }
   return clamp(color, 0., 1.);

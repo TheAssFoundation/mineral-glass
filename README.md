@@ -120,7 +120,7 @@ effect, select Breeze cursors, reinstall `mineral-glass` from the AUR with
 | PatinaGL | Copper under blue-green verdigris |
 | SapphireGL, RubyGL | Crystal zoning, facets, iridescence and inclusions |
 | AmberGL | Honey resin with twigs, insects and bubbles at two depths |
-| LabradoriteGL | Directional spectral flash in dark slate |
+| LabradoriteGL | Blue and cyan plates, fine parallel bands and occasional gold flashes in smoky graphite. Change **View angle** to catch the light. |
 | ObsidianGL | Dark volcanic glass with a polished rim |
 | FluoriteGL | Lavender, mint and blue strata |
 | AgateGL | Curved ivory and honey bands |
@@ -374,6 +374,9 @@ Issues and pull requests are welcome.
   with the matching widget module installed. The exporter uses an isolated
   configuration for each sample. The seven-second KWin replay lives in
   `demo/kwin-trace.json`.
+- LabradoriteGL uses `effect/shaders/crystal-plates.glsl` in KWin, widgets
+  and both showcase renderers. Chapter I's `demo/mineralGL/mineral.glsl`
+  includes that file, so merge upstream changes to this adapter manually.
 - Keep upstream copyright headers and add yours to files you change.
 
 ## License
