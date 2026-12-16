@@ -123,7 +123,7 @@
     <h2 id="elder-title"><span class="numeral">I</span> The Elder Materials</h2>
     <p class="intro">The first fifteen, forged before the Second Age. Three of them are alive: the slime watches you,
       the ocean has fish in it and the arcade plays itself. Click one for a close-up.
-      Open LabradoriteGL and change the view angle to catch the blue flash.</p>
+      Open LabradoriteGL to tilt the stone by hand or play a looping sweep of blue light.</p>
     <div class="frame" id="frame">
       <div class="stage" id="stage">
         <canvas id="backdrop" width="1200" height="760" role="img"
@@ -133,10 +133,17 @@
     <div class="controls elder-controls" hidden>
       <button id="elder-motion" type="button">Pause motion</button>
       <button id="all" type="button" hidden>Show all materials</button>
-      <label id="labradorite-view" hidden>View angle
-        <input id="view-angle" type="range" min="-1" max="1" step="0.05" value="0">
-        <output for="view-angle">0.00</output>
-      </label>
+      <div id="labradorite-view" hidden>
+        <label for="view-angle">View angle
+          <input id="view-angle" type="range" min="-1" max="1" step="0.05" value="0">
+          <output for="view-angle" aria-live="off">0.00</output>
+        </label>
+        <label><input id="play-sweep" type="checkbox" autocomplete="off"> Play sweep</label>
+        <label for="sweep-speed" title="At 1× a full sweep takes nine seconds">Sweep speed
+          <input id="sweep-speed" type="range" min="0.25" max="4" step="0.25" value="1">
+          <output for="sweep-speed">1.00×</output>
+        </label>
+      </div>
     </div>
   </section>
 

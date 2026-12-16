@@ -29,7 +29,7 @@ mineralGL/
 ├── demo/                    Live desktop and material showcase (GitHub Pages)
 │   ├── index.html           Page and layout
 │   ├── demo.css             Responsive desktop, gallery, chapter and motion styles
-│   ├── demo.js              Tiles, backdrop art, settings and the frame loop
+│   ├── demo.js              Tiles, backdrop art, Labradorite sweep controls and the frame loop
 │   ├── clock.js             Local day/time mask, signed distance field and mesh desktop
 │   ├── twilight.webp        Original alpine citadel wallpaper for the clock and preview
 │   ├── cursors.js           Interactive spring, KWin replay, dock and 47-shape gallery
@@ -54,7 +54,7 @@ mineralGL/
 ├── effect/                  KWin effect
 │   ├── effect.{cpp,h}       Backdrop capture, masks, material rendering, animation loop
 │   ├── materialmodels.h     Material keys, parameters, presets and uniform packing
-│   ├── materialclock.h      Phases, lightning, eye poses and eye roaming
+│   ├── materialclock.h      Animation phases, Labradorite sweep, lightning and eye poses
 │   ├── componentmaterials.h Shared profile, migration and surface classification
 │   ├── materialfinish.h, wallpaperoptics.h, surfaceoptics.h, blursettings.h
 │   ├── presets.json, glass.kcfg, glassconfig.kcfgc, metadata.json, liquidglass.qrc

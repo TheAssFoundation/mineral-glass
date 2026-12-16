@@ -19,6 +19,16 @@ namespace GlassMaterials {
 class MaterialClock
 {
 public:
+    // Start at the manual view angle, heading towards +1. Changing just the
+    // speed keeps the current position and direction of the sweep.
+    void configureSweep(const ShaderSettings &previous, const ShaderSettings &next)
+    {
+        if (next.sweeping() && (!previous.sweeping() || next.optics.y() != previous.optics.y())) {
+            m_sweepPhase = std::asin(double(next.optics.y()));
+            m_last = -1;
+        }
+    }
+
     // Advances the phases if a tick is due. Returns true when they changed.
     bool advance(const ShaderSettings &shader)
     {
@@ -35,6 +45,12 @@ public:
         if (now - m_last < shader.interval) return false;
         const double elapsed = std::min<qint64>(now - m_last, std::max(50, shader.interval * 2)) / 1000.0;
         m_last = now;
+        if (shader.sweeping()) {
+            // One full out-and-back in nine seconds at 1×. Keep this phase
+            // separate from game time and the clocks for eyes and waves.
+            m_sweepPhase = std::fmod(m_sweepPhase + elapsed * shader.speeds.x() * (2 * M_PI / 9), 2 * M_PI);
+            return true;
+        }
         m_phases[0] += elapsed * shader.speeds.x();
         m_phases[1] += elapsed * shader.speeds.y();
         m_phases[2] += elapsed * shader.speeds.z();
@@ -49,6 +65,13 @@ public:
     }
 
     double phase(int index) const { return m_phases[index]; }
+
+    QVector4D parameters(const ShaderSettings &shader) const
+    {
+        auto optics = shader.optics;
+        if (shader.sweeping()) optics.setY(float(std::sin(m_sweepPhase)));
+        return optics;
+    }
 
     // The opticalTime uniform.
     QVector4D time(const ShaderSettings &shader) const
@@ -81,6 +104,7 @@ public:
 private:
     QElapsedTimer m_timer;
     qint64 m_last = -1;
+    double m_sweepPhase = 0;
     std::array<double, 3> m_phases{};
 };
 

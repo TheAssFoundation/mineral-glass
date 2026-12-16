@@ -335,7 +335,7 @@ void LiquidGlassEffectConfig::setupShaderControls(QVBoxLayout *layout, QWidget *
     ui.presetGroupForm->insertRow(2, QString(), m_autoUpdate);
     connect(m_autoUpdate, &QCheckBox::toggled, this, [this] { if (!m_loading) setNeedsSave(true); });
 #endif
-    auto *note = new QLabel(i18n("Mineral, liquid and animated profiles are available on widgets and in KWin 6.8 Wayland. Other compositor backends use Classic glass. SlimeGL and RiptideGL repaint the surfaces they cover at their update rate."), group);
+    auto *note = new QLabel(i18n("Mineral, liquid and animated profiles are available on widgets and in KWin 6.8 Wayland. Other compositor backends use Classic glass. Animated materials repaint the surfaces they cover at their update rate."), group);
     note->setWordWrap(true);
     form->addRow(note);
     const auto addParameters = [&](const QString &family, const auto &parameters, const QStringList &labels) {
@@ -380,6 +380,11 @@ void LiquidGlassEffectConfig::setupShaderControls(QVBoxLayout *layout, QWidget *
         m_mineralTints[m_shaderSelector->currentData().toString()] = tint / 100;
         setNeedsSave(true);
     });
+    auto *labradorite = addParameters(QStringLiteral("labradorite"), GlassMaterials::labradoriteParameters,
+        {i18n("Play sweep"), i18n("Sweep speed")});
+    auto *sweepSpeed = m_shaderFields.value(QStringLiteral("labradorite")).value(QStringLiteral("speed"));
+    sweepSpeed->setSuffix(QStringLiteral("×"));
+    sweepSpeed->setToolTip(i18n("At 1× the view angle sweeps back and forth every nine seconds. Turn off Play sweep to return to the selected angle."));
     auto *amber = addParameters(QStringLiteral("amber"), GlassMaterials::amberParameters,
         {i18n("Inclusion density"), i18n("Inclusion size"), i18n("Inclusion depth")});
     auto *ruby = addParameters(QStringLiteral("ruby"), GlassMaterials::rubyParameters, {i18n("Transparency")});
@@ -473,6 +478,7 @@ void LiquidGlassEffectConfig::setupShaderControls(QVBoxLayout *layout, QWidget *
             choice->setCurrentIndex(qRound(value) - first);
         });
     };
+    asSwitch(QStringLiteral("labradorite"), QStringLiteral("sweep"));
     for (const auto *key : {"eyes", "cursor", "animated"}) asSwitch(QStringLiteral("slime"), QLatin1String(key));
     for (const auto *key : {"wildlife", "bioluminescence", "lightning", "animated"}) asSwitch(QStringLiteral("riptide"), QLatin1String(key));
     asSwitch(QStringLiteral("retro"), QStringLiteral("animated"));
@@ -606,6 +612,7 @@ void LiquidGlassEffectConfig::setupShaderControls(QVBoxLayout *layout, QWidget *
         liquid->setVisible(model == GlassMaterials::Liquid);
         opal->setVisible(model == GlassMaterials::MilkyOpal || model == GlassMaterials::BlackOpal);
         mineral->setVisible(GlassMaterials::isMineral(model));
+        labradorite->setVisible(model == GlassMaterials::Labradorite);
         slime->setVisible(model == GlassMaterials::Slime);
         riptide->setVisible(model == GlassMaterials::Riptide);
         retro->setVisible(model == GlassMaterials::Retro);
@@ -696,7 +703,7 @@ static QStringList familiesFor(int model)
     if (model == MilkyOpal || model == BlackOpal) families << QStringLiteral("opal");
     if (isMineral(model)) families << QStringLiteral("mineral");
     for (const auto &[own, key] : {std::pair{Jade, "jade"}, {Patina, "patina"}, {Amber, "amber"}, {Ruby, "ruby"},
-                                   {Slime, "slime"}, {Riptide, "riptide"}, {Retro, "retro"}})
+                                   {Labradorite, "labradorite"}, {Slime, "slime"}, {Riptide, "riptide"}, {Retro, "retro"}})
         if (model == own) families << QString::fromLatin1(key);
     return families;
 }
@@ -802,6 +809,7 @@ void LiquidGlassEffectConfig::showProfile(const QJsonObject &profile)
     restore(QStringLiteral("liquid"), GlassMaterials::liquidParameters);
     restore(QStringLiteral("opal"), GlassMaterials::opalParameters);
     restore(QStringLiteral("mineral"), GlassMaterials::mineralParameters);
+    restore(QStringLiteral("labradorite"), GlassMaterials::labradoriteParameters);
     restore(QStringLiteral("amber"), GlassMaterials::amberParameters);
     restore(QStringLiteral("ruby"), GlassMaterials::rubyParameters);
     restore(QStringLiteral("slime"), GlassMaterials::slimeParameters);

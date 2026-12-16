@@ -21,6 +21,7 @@ class WallpaperSettings : public QObject
     // Animated materials: one clock for every widget, ticking at the
     // material's update rate and stopped for static materials.
     Q_PROPERTY(QVector4D opticalTime READ opticalTime NOTIFY tick)
+    Q_PROPERTY(QVector4D sweepParameters READ sweepParameters NOTIFY tick)
     // RetroGL: counts arcade frames, so items showing the frame know when to repaint.
     Q_PROPERTY(int retroRevision READ retroRevision NOTIFY retroFrameChanged)
 
@@ -28,6 +29,7 @@ public:
     explicit WallpaperSettings(QObject *parent = nullptr);
     QVariantMap wallpaperOptics() const { return m_optics; }
     QVector4D opticalTime() const { return m_clock.time(m_shader); }
+    QVector4D sweepParameters() const { return m_clock.parameters(m_shader); }
     int retroRevision() const { return m_retroRevision; }
     const QImage &retroImage() const { return m_arcade.image(); }
     static WallpaperSettings *instance() { return s_instance; }

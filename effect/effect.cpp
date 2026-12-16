@@ -739,6 +739,7 @@ void BlurEffect::configureMaterial()
     };
     SharedMaterial material;
     material.shader = GlassMaterials::shaderSettings(profile);
+    m_materialClock.configureSweep(m_material.shader, material.shader);
     const auto blur = GlassMaterials::blurSettings(n("BlurStrength", 5, 0, GlassMaterials::maxBlurStrength));
     material.iterations = blur.levels;
     material.offset = blur.offset;
@@ -2280,7 +2281,7 @@ void BlurEffect::blur(
     // so the loop ends by itself once the surface is no longer drawn.
     const bool animatedMaterial = GlassMaterials::isAnimated(opticalModel);
     const float animationSeed = float(qHash(w->internalId()) % 65521u);
-    if (animatedMaterial && material.shader.interval > 0 && effects->animationTimeFactor() > 0) {
+    if (opticalModel != GlassMaterials::Acrylic && material.shader.interval > 0 && effects->animationTimeFactor() > 0) {
         const bool ticked = m_materialClock.advance(material.shader);
         if (material.shader.model == GlassMaterials::Retro && (ticked || !m_retroTexture)) {
             // The first phase is game time; simulate what has passed since
@@ -2556,7 +2557,7 @@ void BlurEffect::blur(
             glUniform1i(m_roundedOnscreenPass.opticalLightInkLocation,
                         windowPalette.color(QPalette::WindowText).lightnessF() >= 0.5);
             shader->setUniform(m_roundedOnscreenPass.opticalScaleLocation, float(viewport.scale()));
-            shader->setUniform(m_roundedOnscreenPass.opticalParametersLocation, material.shader.optics);
+            shader->setUniform(m_roundedOnscreenPass.opticalParametersLocation, m_materialClock.parameters(material.shader));
             shader->setUniform(m_roundedOnscreenPass.opticalDetailLocation, material.shader.detail);
             shader->setUniform(m_roundedOnscreenPass.opticalSurfaceLocation, material.shader.surface);
             shader->setUniform(m_roundedOnscreenPass.opticalFlecksLocation, material.shader.flecks);

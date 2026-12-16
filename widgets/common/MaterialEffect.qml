@@ -39,7 +39,7 @@ ShaderEffect {
     readonly property int adaptiveContrast: optics.adaptive ? 1 : 0
     readonly property real wallpaperDpr: Screen.devicePixelRatio
     readonly property int opticalModel: optics.model
-    readonly property vector4d opticalParameters: optics.parameters
+    readonly property vector4d opticalParameters: optics.sweeping ? WallpaperSettings.sweepParameters : optics.parameters
     readonly property vector4d opticalDetail: optics.detail
     readonly property vector4d opticalSurface: optics.surface
     readonly property vector4d opticalFlecks: optics.flecks

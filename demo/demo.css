@@ -211,7 +211,9 @@ details p { max-width: 82ch; }
 }
 .controls button:hover, .controls select:hover { border-color: #f3c96b99; }
 .controls label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
-#labradorite-view { width: min(100%, 330px); white-space: nowrap; }
+#labradorite-view { display: flex; flex: 1 1 660px; flex-wrap: wrap; align-items: center; gap: inherit; white-space: nowrap; }
+#labradorite-view label[for] { width: min(100%, 280px); }
+#play-sweep { margin: 0; accent-color: var(--gold); cursor: pointer; }
 #labradorite-view output { min-width: 5ch; text-align: right; font-variant-numeric: tabular-nums; }
 .variants { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .variants button { padding: 4px 10px; font-size: 13px; }

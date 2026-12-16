@@ -2,7 +2,33 @@
 
 ## Current build stage
 
-**2026-12-16: LabradoriteGL blue-fire preview, local review pending.**
+**2026-12-16: Looping LabradoriteGL sweep for the desktop and showcase.**
+The owner approved the blue-fire redesign, pushed to `main` at `9b6ca6e`.
+The new **Play sweep** switch is off by default. A sweep starts at the
+selected view angle, loops through both extremes and returns to the saved
+angle when switched off. **Sweep speed** runs from 0.25× to 4×, with a
+nine-second cycle at 1×. Only the angle changes; the same stone stays put.
+
+- Built the settings module, KWin Wayland effect and Plasma widget module.
+  Checked the settings module in an isolated profile: old settings default
+  to off at 1×, controls appear only for LabradoriteGL, saving and switching
+  materials retain both values, and Reset restores just the selected material.
+- Verified the built effect by its build ID in an isolated KWin 6.8.4
+  Wayland session. With a stationary translucent window, the glass produced
+  161 distinct samples in 5.36 s at 4× and a measured 2.24 s period. A
+  change to 0.25× slowed the flashes. Turning the sweep off restored the
+  original sample and stopped the repaint loop.
+- Qt Quick Vulkan with 55% mesh depth: measured a 2.24 s cycle at 4×.
+  Live speed changes kept the sweep moving. Disabling it stopped the timer
+  and restored the original pixels at +0.60.
+- Chapter I: the LabradoriteGL close-up uses the existing frame loop.
+  At 4×, successive upward zero crossings were 2.27 s apart. Checked
+  pause/resume, manual scrubbing, keyboard control, restoring the original
+  angle, returning to the grid, all 47 tiles and widths from 320 to 1366 px.
+- Next: the owner will package the desktop build. The current AUR package
+  and signed release are still 0.4.1.
+
+**2026-12-16: LabradoriteGL blue-fire redesign, approved and published.**
 Branch `preview/labradorite-blue-fire-20261216` starts at `e012804`.
 The old flash followed smooth noise and disappeared across the flat
 interior at view angle +0.60. The revised shader uses the existing
@@ -25,9 +51,8 @@ LabradoriteGL in Chapter I to try the View angle slider.
   41 angle stops from −1 to +1 produced distinct close-ups, and returning
   to zero restored the original frame. Checked the phone-width controls
   and Jade and Patina tiles against the baseline.
-- Next: review the paired widget, KWin and showcase renders and live
-  sweep locally with the owner. Publishing is paused for feedback.
-  No installation or live compositor replacement was performed.
+- The owner approved the paired widget, KWin and showcase review and
+  requested a looping version of its sweep control.
 
 **2026-12-16: All-in-one [desktop showcase](https://theassfoundation.github.io/mineral-glass/demo/)
 for the signed 0.4.1 package.** Public baseline `538b9a8`. Documentation

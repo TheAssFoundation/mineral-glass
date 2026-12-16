@@ -36,6 +36,7 @@ inline QVariantMap wallpaperOptics(const QJsonObject &profile, bool adaptive)
         {QStringLiteral("cut"), QVariant::fromValue(shader.cut)},
         {QStringLiteral("cutOptics"), QVariant::fromValue(shader.cutOptics)},
         {QStringLiteral("animated"), isAnimated(shader.model)},
+        {QStringLiteral("sweeping"), shader.sweeping()},
         {QStringLiteral("materialLightness"), materialLightness(shader.model, shader.surface.x())},
         {QStringLiteral("ratios"), QVariant::fromValue(QVector4D(ratio("BevelRatio"), ratio("BezelRatio"),
              ratio("RefractionRatio"), ratio("ChromaticShiftRatio")))},

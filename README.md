@@ -120,7 +120,7 @@ effect, select Breeze cursors, reinstall `mineral-glass` from the AUR with
 | PatinaGL | Copper under blue-green verdigris |
 | SapphireGL, RubyGL | Crystal zoning, facets, iridescence and inclusions |
 | AmberGL | Honey resin with twigs, insects and bubbles at two depths |
-| LabradoriteGL | Blue and cyan plates, fine parallel bands and occasional gold flashes in smoky graphite. Change **View angle** to catch the light. |
+| LabradoriteGL | Blue and cyan plates, fine parallel bands and occasional gold flashes in smoky graphite. Tilt by hand or loop the sweep. |
 | ObsidianGL | Dark volcanic glass with a polished rim |
 | FluoriteGL | Lavender, mint and blue strata |
 | AgateGL | Curved ivory and honey bands |
@@ -130,6 +130,11 @@ effect, select Breeze cursors, reinstall `mineral-glass` from the AUR with
 | DiamondGL, EmeraldGL, AmethystGL, AquamarineGL, TopazGL, GarnetGL, TourmalineGL, AlexandriteGL, CitrineGL, QuartzGL, Rose QuartzGL, Smoky QuartzGL | Gemstones with their own refractive index, dispersion, colour zoning and inclusions; alexandrite shifts colour with the backdrop |
 | Snowflake ObsidianGL, Rainbow ObsidianGL, MoldaviteGL, TektiteGL, Libyan Desert GlassGL, PumiceGL | Natural glasses: flakes, iridescent sheen, bubbles, sculpted surfaces and frothy vesicles |
 | GraniteGL, MarbleGL, BasaltGL, SlateGL, SandstoneGL, TravertineGL, OnyxGL, MalachiteGL, Lapis LazuliGL, Tiger EyeGL, JasperGL, GeodeGL, PyriteGL, BismuthGL | Rocks and minerals built from grains, veins, bands, cleavage, crystals and metallic lustre |
+
+Try **LabradoriteGL** in [Chapter I of the showcase](https://theassfoundation.github.io/mineral-glass/demo/#elder).
+Open the tile and turn on **Play sweep** to move the light across the stone.
+**Sweep speed** runs from 0.25× to 4×. At 1× a full trip there and back
+takes nine seconds. Turn it off to return to your **View angle**.
 
 SlimeGL has four presets, RiptideGL five (Tropical Lagoon, Open Ocean,
 Midnight Ocean, Raging Riptide, Glassy Sea) and RetroGL four. RetroGL's games
@@ -297,7 +302,8 @@ To verify it yourself in a Git checkout, run `git verify-tag v0.4.1`.
 - **Glass** tab: material, blur, refraction, highlight.
 - **Color & tint** tab: gradient, tone, grain.
 - **Material detail** tab: the controls of the selected material, and presets
-  for SlimeGL, RiptideGL and RetroGL.
+  for SlimeGL, RiptideGL and RetroGL. With LabradoriteGL selected, set
+  **Play sweep** (off by default) and **Sweep speed** here.
 - **Apply** updates KWin surfaces and every desktop widget.
 
 KWin can only style surfaces that are translucent. An application with an

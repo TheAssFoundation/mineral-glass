@@ -71,6 +71,10 @@ inline constexpr std::array mineralParameters{
     Parameter{"refraction", 1, 0, 2, 0.05},
     Parameter{"viewAngle", 0, -1, 1, 0.05},
 };
+inline constexpr std::array labradoriteParameters{
+    Parameter{"sweep", 0, 0, 1, 1},
+    Parameter{"speed", 1, .25, 4, .25},
+};
 inline constexpr std::array amberParameters{
     Parameter{"inclusionDensity", 1, 0, 2, 0.05},
     Parameter{"inclusionSize", 1, 0.5, 1.55, 0.05},
@@ -377,6 +381,8 @@ struct ShaderSettings {
     bool wildlife = false;      // RiptideGL
     int retroGenre = 8;         // RetroGL
     float retroDensity = .5f;   // RetroGL
+
+    bool sweeping() const { return model == Labradorite && interval > 0; }
 };
 
 inline ShaderSettings shaderSettings(const QJsonObject &profile)
@@ -460,7 +466,13 @@ inline ShaderSettings shaderSettings(const QJsonObject &profile)
         const auto &a = amberParameters;
         const auto amber = profiles.value(QStringLiteral("amber")).toObject();
         result.detail = {a[0].read(amber), a[1].read(amber), a[2].read(amber), 0};
-        if (result.model == Jade) {
+        if (result.model == Labradorite) {
+            const auto lab = profiles.value(QStringLiteral("labradorite")).toObject();
+            if (labradoriteParameters[0].read(lab) >= .5f) {
+                result.speeds.setX(labradoriteParameters[1].read(lab));
+                result.interval = qRound(1000.0 / 30);
+            }
+        } else if (result.model == Jade) {
             const auto values = profiles.value(QStringLiteral("jade")).toObject();
             const auto v = [&](size_t i) { return jadeParameters[i].read(values); };
             result.detail = {v(0), v(1), v(2), v(3)};

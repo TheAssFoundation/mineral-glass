@@ -42,7 +42,9 @@ void WallpaperSettings::reload()
     const auto presets = QJsonDocument::fromJson(materialPresetsJson).array();
     const auto profile = GlassMaterials::readUnified(group, GlassMaterials::activePreset(group, presets));
     const auto optics = GlassMaterials::wallpaperOptics(profile, group.readEntry("DynamicTinting", true));
-    m_shader = GlassMaterials::shaderSettings(profile);
+    const auto shader = GlassMaterials::shaderSettings(profile);
+    m_clock.configureSweep(m_shader, shader);
+    m_shader = shader;
     if (m_shader.interval > 0) {
         m_animation.start(m_shader.interval);
     } else {

@@ -166,7 +166,7 @@ const elders = [
   { name: "RetroGL", note: "An arcade inside", kind: "retro", settings: { material: "mineral", mineralProfile: "retro" } },
 ];
 
-async function startElders(schedule) {
+async function startElders(schedule, setMotion) {
   const WIDTH = 1200, HEIGHT = 760;
   const stage = document.querySelector("#stage");
   const frame = document.querySelector("#frame");
@@ -204,11 +204,40 @@ async function startElders(schedule) {
   }
   const allButton = document.querySelector("#all");
   const angleControl = document.querySelector("#labradorite-view");
-  const angle = angleControl.querySelector("input");
+  const angle = document.querySelector("#view-angle");
+  const angleText = angleControl.querySelector('output[for="view-angle"]');
+  const sweep = document.querySelector("#play-sweep");
+  const speed = document.querySelector("#sweep-speed");
+  let manualAngle = angle.valueAsNumber, sweepPhase = 0;
+  // Scrubbing takes over from playback; switching playback off instead
+  // restores the manual angle, just like the desktop material.
   angle.addEventListener("input", () => {
-    angleControl.querySelector("output").value = angle.valueAsNumber.toFixed(2);
+    sweep.checked = false;
+    manualAngle = angle.valueAsNumber;
+    angleText.value = manualAngle.toFixed(2);
     schedule();
   });
+  sweep.addEventListener("change", () => {
+    sweepPhase = Math.asin(manualAngle);
+    if (sweep.checked && !running) setMotion(true);
+    if (!sweep.checked) {
+      angle.value = manualAngle;
+      angleText.value = manualAngle.toFixed(2);
+    }
+    schedule();
+  });
+  speed.addEventListener("input", () => {
+    angleControl.querySelector('output[for="sweep-speed"]').value = `${speed.valueAsNumber.toFixed(2)}×`;
+  });
+  function viewAngle(elapsed) {
+    if (!sweep.checked) return manualAngle;
+    // Use the stage clock so pause and visibility apply to the sweep too.
+    sweepPhase = (sweepPhase + elapsed * speed.valueAsNumber * (2 * Math.PI / 9)) % (2 * Math.PI);
+    const value = Math.sin(sweepPhase);
+    angle.value = value;
+    angleText.value = value.toFixed(2);
+    return value; // Never quantize the shader to the slider's manual steps.
+  }
   function select(index) {
     focused = index;
     allButton.hidden = index < 0;
@@ -255,7 +284,7 @@ async function startElders(schedule) {
       for (const [index, material] of elders.entries()) {
         if (focused >= 0 && focused !== index) continue;
         const settings = { ...base, ...material.settings };
-        if (focused === index && settings.mineralProfile === "labradorite") settings.mineralViewAngle = angle.valueAsNumber;
+        if (focused === index && settings.mineralProfile === "labradorite") settings.mineralViewAngle = viewAngle(elapsed);
         const [, , w, h] = material.box;
         if (material.kind === "retro" && focused === index) settings.retroPixel = h / arcade.height;
         const plate = { box: material.box, crop: material.crop, context: material.context };
@@ -621,7 +650,7 @@ async function start() {
   schedule();
 
   try {
-    elders = await startElders(schedule);
+    elders = await startElders(schedule, setMotion);
     watch.observe(elders.frame);
     document.querySelector(".elder-controls").hidden = false;
   } catch (error) {
