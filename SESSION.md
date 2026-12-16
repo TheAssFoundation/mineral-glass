@@ -2,7 +2,9 @@
 
 ## Current build stage
 
-**2026-12-16: 0.4.1 release candidate.** Based on public `934b2e8` (the
+**2026-12-16: [Mineral Glass 0.4.1](https://github.com/TheAssFoundation/mineral-glass/releases/tag/v0.4.1)
+published on GitHub and [the AUR](https://aur.archlinux.org/packages/mineral-glass).**
+Based on public `934b2e8` (the
 unsigned `v0.4.0` tag). The `cursor/` tree is the tested MineralCursorGL
 implementation from `c0e8ee8`: 47 roles, eight sizes, material sync on
 Apply, bottom-pivot movement and native Shake Cursor support. The Glass
@@ -16,9 +18,7 @@ effect, settings, material shaders and widget rendering code are unchanged.
 - Added the public release certificate and pinned its fingerprint in the
   installer. The separate AUR recipe builds the Wayland cursor and verifies
   the tag with `makepkg`. See [the release procedure](docs/releasing.md).
-- Published the tested source on `main` at `c2a8b346c0e8e3f4e5e6febc72b76a09a1ebd3a1`.
-  Before signing, built a
-  checksummed archive of this commit with the same build, check and package
+- Tested a checksummed archive of `c2a8b34` with the AUR build, check and package
   functions. AppStream, all 15 glass widgets, Tahoe Launcher, 8 cursor sizes
   and both animation loops passed. KDE found both applets in the extracted
   package. The icon matched at 1:1 and resolved at six HiDPI sizes. The
@@ -29,9 +29,18 @@ effect, settings, material shaders and widget rendering code are unchanged.
 - The maintainer selected a dedicated Mineral Glass Releases key ending in
   `600288FE` before the first signed tag. Updated `KEYS.asc`, the installer,
   release instructions and the AUR recipe to use this certificate.
-- Next: verify the maintainer's `v0.4.1` signature and exact commit before
-  pushing the tag. Test with and without the public key, build from the
-  signed tag and publish the AUR recipe.
+- The maintainer signed tag `v0.4.1` (`f23c9c8`) on tested commit `81dba91`.
+  Git verified the tag against `KEYS.asc` in a fresh keyring. The standalone
+  installer identified the signed update in check-only mode. `makepkg`
+  accepted the signature and rejected an empty keyring, the wrong pinned
+  fingerprint and the unsigned previous version.
+- Published `mineral-glass 0.4.1-1` at AUR commit `cf2b7c7`. Built from the
+  public signed tag, extracted the package and confirmed all 183 cursor
+  names matched the desktop using the packaged Vulkan widget module.
+  The AUR clone and snapshot matched the tested recipe, `.SRCINFO` and
+  public key byte for byte. The package page lists the new version.
+- Next: when switching from the test package, check the packaged plugin
+  after a normal Plasma login with any test-only per-user overrides removed.
 
 **2026-12-12: Mineral Glass Settings tray highlight.** The applet centers its
 existing themed button background in a square sized to the shorter tray
