@@ -3,24 +3,95 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mineral Glass · One theme to rule them all</title>
+<meta name="description" content="Try Mineral Glass for KDE Plasma 6. Put the local time, a gemstone cursor and a glass dock in the same scene, then explore 47 materials and 16 gem cuts.">
+<link rel="icon" href="../widgets/applets/TahoeLauncher/contents/ui/icons/assle.png">
+<link rel="preload" href="twilight.webp" as="image">
+<link rel="preload" href="cursors/liquid.webp" as="image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700;900&display=swap">
 <link rel="stylesheet" href="demo.css">
 <body>
 <header class="hero-head">
-  <div class="kicker"><span>Mineral Glass</span><span class="sep">◆</span><span>for KDE Plasma</span></div>
-  <h1 class="inscription">One theme to rule them all, one theme to bind them. <span class="emoji">💍⚔️⛓️</span></h1>
-  <p class="lede">Forty-seven materials and sixteen gem cuts, rendered live in your browser by the same shaders
-    the desktop runs. Nothing on this page is a recording.</p>
-  <nav class="links">
-    <a href="https://github.com/TheAssFoundation/mineral-glass">View source</a>
-    <a href="https://aur.archlinux.org/packages/mineral-glass">AUR package</a>
-    <a href="#elder">Explore the materials ↓</a>
+  <nav class="links" aria-label="Showcase">
+    <a class="brand" href="#desktop">
+      <svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true" fill="none" stroke="currentColor">
+        <path d="M17 1 30 19 17 39 4 19Z M17 1v38M4 19h26M17 6l6 13-6 13-6-13Z"/>
+        <path d="M5 9 1 19l4 10m24 0 4-10-4-10M9 5l-2 4m18-4 2 4" opacity=".7"/>
+        <path d="m17 12 3 7-3 7-3-7Z" fill="currentColor"/>
+      </svg>Mineral Glass</a>
+    <a href="#cursors">Cursors</a>
+    <a href="#one-pane">Materials</a>
+    <a href="https://github.com/TheAssFoundation/mineral-glass">GitHub <span aria-hidden="true">↗</span></a>
+    <a class="aur" href="https://aur.archlinux.org/packages/mineral-glass">AUR <span aria-hidden="true">↗</span></a>
   </nav>
+  <h1 class="inscription">One theme to rule them all</h1>
+  <p class="kicker">An all-in-one theme for KDE Plasma 6</p>
 </header>
 
 <main>
+  <section id="desktop" aria-label="Live desktop">
+    <div id="landscape">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <time id="local-time" aria-label="Glass Text Clock"></time>
+      <div id="dock" aria-label="Desktop cursor shortcuts" role="group">
+        <a href="#cursors" title="Explore all 47 cursors" aria-label="Assle launcher: explore all 47 cursors">
+          <img src="../widgets/applets/TahoeLauncher/contents/ui/icons/assle.png" alt="">
+        </a>
+      </div>
+      <canvas id="pointer" width="320" height="320" aria-hidden="true"></canvas>
+      <span id="click-point" aria-hidden="true" hidden></span>
+      <div class="ornaments" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div id="desktop-controls" hidden>
+      <div class="workbench">
+        <div class="swatches">
+          <span>Material <strong id="material-name"></strong></span>
+          <div id="palette" role="group" aria-label="Desktop material"></div>
+        </div>
+        <label>Mesh depth <output for="depth">55%</output>
+          <input id="depth" aria-label="Mesh depth" type="range" min="0" max="100" value="55"></label>
+        <label>Tessellation <output for="detail">4</output>
+          <input id="detail" aria-label="Tessellation" type="range" min="1" max="8" value="4"></label>
+        <button class="replay" id="wiggle" type="button">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1 5M3 3v6h6"/></svg>
+          Replay wiggle</button>
+      </div>
+      <div class="player">
+        <button id="motion" type="button">Pause motion</button>
+        <span id="phase"></span>
+        <input type="range" id="trace" aria-label="Scrub the KWin cursor movement" min="0" step="1" value="0">
+        <span id="readout"></span>
+        <select id="speed" aria-label="Replay speed">
+          <option value="1">1×</option><option value=".5" selected>½×</option><option value=".25">¼×</option>
+        </select>
+      </div>
+    </div>
+    <p id="loading" role="status">Preparing the glass and cursor set…</p>
+    <p class="guide">Move across the <strong>Glass Text Clock</strong> to try the cursor. Click to mark the tip.
+      Pick a shape in the dock or use the Assle™ button to <a href="#cursors">browse all 47</a>.</p>
+    <details>
+      <summary>Where are the 15 mesh widgets in Plasma?</summary>
+      <p>Right-click the desktop and choose <strong>Add Widgets</strong>. Search for <strong>Glass Text Clock</strong>,
+        place it, then right-click it and open <strong>Configure → Appearance</strong>. Raise <strong>Mesh depth</strong>
+        from zero and adjust <strong>Tessellation</strong>. Try 55% and level 4, like the preview above.</p>
+      <p>These controls also appear in Calendar, Analog Clock, Analog Clock II, Analog Clock III, Digital Clock,
+        World Clock, World Clock II, World Clock III, Digital World Clock, Now Playing, Photos, Timer and Weather.
+        In <strong>Liquid System Load</strong>, look under <strong>Glass</strong>.</p>
+    </details>
+    <noscript>This showcase needs JavaScript. Enable WebGL 2 for the glass materials.</noscript>
+  </section>
+
+  <section class="chapter" id="cursors" aria-labelledby="cursor-title">
+    <h2 id="cursor-title"><span class="numeral">✧</span> MineralCursorGL</h2>
+    <p class="intro">Choose a cursor to take it to the desktop above. The kite leans up to 9° from its base, springs back,
+      and straightens on press. Replay the wiggle to see KDE Shake Cursor enlarge it to 4×.</p>
+    <div id="cursor-groups" role="group" aria-label="Cursor categories"></div>
+    <div id="collection"></div>
+    <p class="fine">The replay uses seven seconds of positions, tilt, clicks and magnification sampled in KWin.
+      The clock shows your local time. Its material and the cursor set change together in eight finishes.</p>
+  </section>
+
   <section class="chapter" id="one-pane" aria-labelledby="one-pane-title">
     <h2 id="one-pane-title"><span class="numeral">Prologue</span> The One Pane</h2>
     <p class="intro">One pane wears every material in turn, cut a different way each time. Click any stone further down
@@ -44,8 +115,8 @@
   <section class="stats" aria-label="By the numbers">
     <div><b data-count="47">0</b><span>materials</span></div>
     <div><b data-count="16">0</b><span>gem cuts</span></div>
-    <div><b data-count="3">0</b><span>of them alive</span></div>
-    <div><b data-count="0">0</b><span>recordings</span></div>
+    <div><b data-count="15">0</b><span>mesh widgets</span></div>
+    <div><b data-count="47">0</b><span>cursor shapes</span></div>
   </section>
 
   <section class="chapter" id="elder" aria-labelledby="elder-title">
@@ -59,7 +130,7 @@
       </div>
     </div>
     <div class="controls elder-controls" hidden>
-      <button id="motion" type="button">Pause motion</button>
+      <button id="elder-motion" type="button">Pause motion</button>
       <button id="all" type="button" hidden>Show all materials</button>
     </div>
   </section>
@@ -85,8 +156,8 @@
 
 <footer>
   <p id="status">Loading the materials…</p>
-  <p>Chapters II to IV and the One Pane compile <code>widgets/common/shaders/liquidglass.frag</code> and the
-    <code>effect/shaders</code> it includes, unchanged, as WebGL 2. Chapter I uses FabGUI's renderer.
+  <p>The desktop, the One Pane and chapters II to IV use the Plasma widget and KWin shaders adapted for WebGL 2.
+    Chapter I uses FabGUI's renderer. The cursor images come from the MineralCursorGL baker.
     <a href="https://github.com/TheAssFoundation/mineral-glass">Mineral Glass on GitHub</a>.</p>
   <noscript><p>The demo needs JavaScript and WebGL 2.</p></noscript>
 </footer>

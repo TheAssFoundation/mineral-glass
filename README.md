@@ -1,27 +1,58 @@
-<img width="1312" height="1199" alt="Glossy Peach Icon and Assle™ Logo" src="https://github.com/user-attachments/assets/203e987f-dd53-44a1-8b54-3d8dac9344ff" />
+[![Mineral Glass — a moving LiquidGL lens carries the Assle logo over a mountain lake. Open the live showcase.](docs/showcase.webp)](https://theassfoundation.github.io/mineral-glass/demo/)
+
 # Mineral Glass
 
-A glass and mineral desktop theme for KDE Plasma 6. One KWin effect draws the
-material behind translucent windows, panels, menus and popups; a matching Qt
-Quick module draws the same material on desktop widgets. Pick a material once
-and every surface follows it.
+**An all-in-one theme for KDE Plasma 6.** The `mineral-glass` AUR package
+brings together the KWin effect, Mineral Glass Settings, **15 glass widgets**
+including Glass Text Clock, **MineralCursorGL** and EliverLara's **Tahoe
+Launcher** with the Assle™ icon.
 
-[![Fifteen Mineral Glass materials refracting the same moving backdrop](docs/demo.jpg)](https://theassfoundation.github.io/mineral-glass/demo/)
+Choose a material and press **Apply**. Translucent windows, panels, menus
+and widgets share the same optics. Enable cursor sync to carry that material
+onto the pointer, too.
 
-**[Open the live demo ↗](https://theassfoundation.github.io/mineral-glass/demo/)** · every material rendered in your browser by the
-same shader code the desktop uses. Click one for a close-up. It needs WebGL 2.
+**[Open the live showcase ↗](https://theassfoundation.github.io/mineral-glass/demo/)**
+· [Install and update](#install-and-update)
+· [Find the widgets](#where-are-the-mesh-widgets)
+· [AUR package](https://aur.archlinux.org/packages/mineral-glass)
 
-## MineralCursorGL, Glass Text Clock and Tahoe Launcher
+See your local time through glass. Change the mesh, try all 47 cursor
+shapes, or replay a real KWin wiggle to see the kite rock, grow and settle.
+Scroll down for 47 materials and 16 gem cuts. The live shaders need WebGL 2.
 
-The `mineral-glass` Arch package includes all three from 0.4.1. Log out and
-back in after installing, then choose the parts you want:
+## Where are the mesh widgets?
+
+They're part of the regular package. **Mesh** is a setting on each glass
+widget. Plasma lists the widgets under their own names.
+
+1. Right-click the Plasma desktop, choose **Add Widgets** and search for
+   **Glass Text Clock**. Drag it onto the desktop.
+2. Right-click the clock and choose **Configure → Appearance**. Raise
+   **Mesh depth** from its default of **0%** to **55%** to reveal the facets.
+3. Try **Tessellation 4**, then compare **1** and **8**. Higher levels make
+   smaller triangles. Return depth to **0%** for smooth glass.
+
+| Search in Add Widgets | Mesh controls |
+| --- | --- |
+| Glass Text Clock, Digital Clock, Analog Clock, Analog Clock II, Analog Clock III | Appearance |
+| World Clock, World Clock II, World Clock III, Digital World Clock | Appearance |
+| Calendar, Now Playing, Photos, Timer, Weather | Appearance |
+| Liquid System Load | Glass |
+
+Each instance keeps its own depth and tessellation. The mesh resizes with
+the widget, independently of the global **Gem cut**. The shader lights the
+triangle faces while the text outline and click targets stay in place.
+
+## Set up the cursor and launcher
+
+On Arch or CachyOS, [import the release key](#verifying-releases), then run
+`paru -S aur/mineral-glass`. Log out and back in once. From **0.4.1** the
+package includes both components alongside the clock and other widgets.
 
 - **MineralCursorGL**: select it under **System Settings → Cursors**. Enable
   **Mineral Kite Tilt** in Desktop Effects for motion. To follow your Mineral
   Glass material, run `systemctl --user enable --now mineral-kite.service`.
   Pick a material in Mineral Glass Settings and click **Apply**.
-- **Glass Text Clock**: choose **Add Widgets → Glass Text Clock**. The day
-  and time use the live material. Existing clocks keep their settings.
 - **Tahoe Launcher**: choose **Add Widgets → Tahoe Launcher**. The default
   button is the Assle™ logo. If you already chose a custom image, use
   **Clear Icon** in the launcher's settings to return to the default.
@@ -42,7 +73,8 @@ The last material stays in use. To restore the packaged Sapphire cursors,
 move the generated `MineralKiteMesh` symlinks out of `~/.local/share/icons`
 and `~/.icons`, then reselect the theme.
 
-### Testing a checkout on Arch
+<details>
+<summary>For developers: test a separate Arch build from a checkout</summary>
 
 To build the separate test package on Arch or CachyOS x86-64 with Plasma
 Wayland and KWin 6.8+, use a clean checkout with Git and base-devel installed:
@@ -67,16 +99,6 @@ and resolve any unowned file conflicts before switching. Your layout,
 plasmoid IDs and personal configuration stay in place. The script warns
 about user-local widget copies that could take precedence.
 
-Open a glass widget's Appearance page (Glass on Liquid System Load). Try
-**Mesh depth 55%** and **Tessellation 4**. Drag a corner, then compare levels
-1 and 8. The higher levels add smaller triangles. Depth zero restores the
-flat two-triangle surface. These settings are per instance and independent
-of the global Gem cut. All 15 glass widgets are included.
-
-The widget shader builds relief on a resizable grid, capped at 128 cells
-per axis, and lights the triangle normals. Text masks and click targets stay
-in the original plane. Static materials need no animation timer for this.
-
 To change the fallback gem, use `KITE_GEM=amethyst ./package-mesh.sh --install`.
 The other options are `sapphire` (default), `tourmaline` and `sunstone`.
 
@@ -84,6 +106,8 @@ To update, run `git pull --ff-only && ./package-mesh.sh --install` from
 this checkout. Rebuild after KWin ABI changes. To go back, disable the tilt
 effect, select Breeze cursors, reinstall `mineral-glass` from the AUR with
 `paru -S mineral-glass`, and log out and back in.
+
+</details>
 
 ## Materials
 
@@ -141,8 +165,8 @@ translucency and polish.
 - **MineralCursorGL**, with optional motion and material sync on KWin 6.8+
   Wayland (included in the Arch build).
 - **Tray shortcut** that opens the settings module.
-- **Live demo** (`demo/`): a static page that renders every material with
-  WebGL 2.
+- **[Live showcase](https://theassfoundation.github.io/mineral-glass/demo/)**:
+  a browser desktop, the cursor collection, the One Pane and four material chapters.
 
 ## Requirements
 
@@ -345,6 +369,11 @@ Issues and pull requests are welcome.
 - The SlimeGL, RiptideGL and RetroGL shader cores and `shared/retro-games.js`
   are shared with FabGUI. Change them there and copy the file, so both stay
   identical. `demo/sync-from-fabgui.sh` refreshes the demo's copies.
+- The showcase loads the widget mesh, pane and text shaders directly from
+  this tree. To refresh its cursor images, run `python -B demo/export-cursors.py`
+  with the matching widget module installed. The exporter uses an isolated
+  configuration for each sample. The seven-second KWin replay lives in
+  `demo/kwin-trace.json`.
 - Keep upstream copyright headers and add yours to files you change.
 
 ## License

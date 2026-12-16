@@ -3,7 +3,7 @@
 // Quick widget shader (widgets/common/shaders/liquidglass.frag) and the KWin
 // material files it includes (effect/shaders/*.glsl) as WebGL 2, unchanged,
 // so the geological materials and gem cuts here are the same code Plasma runs.
-// Only the uniform block and the version line are swapped for GLSL ES ones.
+// The text and pane entry points share one program and one copy of the optics.
 
 const UNIFORMS = `
 uniform float qt_Opacity;
@@ -39,10 +39,13 @@ uniform vec4 gradientBottom;
 uniform vec3 finishTint;
 uniform vec4 finish;
 uniform vec4 overlayDarken;
+uniform vec3 meshInfo;
+uniform bool textGlass;
 uniform sampler2D backdrop;
 uniform sampler2D sharpBackdrop;
 uniform sampler2D retroFrame;
 in vec2 qt_TexCoord0;
+in vec3 meshPosition;
 out vec4 fragColor;
 `;
 
@@ -53,6 +56,24 @@ void main() {
   qt_TexCoord0 = vec2(corner.x, 1.0 - corner.y);
   gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
 }`;
+
+// Feed the desktop mesh shader a procedural grid and the Qt top-left projection.
+// No vertex buffer to rebuild when the tessellation slider moves.
+const GRID = `#version 300 es
+precision highp float;
+uniform vec2 size;
+uniform vec3 meshInfo;
+out vec2 qt_TexCoord0;
+out vec3 meshPosition;
+vec2 gridPoint() {
+  const vec2 offsets[6] = vec2[6](vec2(0,0),vec2(0,1),vec2(1,0),vec2(1,0),vec2(0,1),vec2(1,1));
+  int cell = gl_VertexID / 6, columns = int(meshInfo.x);
+  return (vec2(cell % columns, cell / columns) + offsets[gl_VertexID % 6]) / meshInfo.xy;
+}
+#define qt_MultiTexCoord0 gridPoint()
+#define qt_Vertex vec4(qt_MultiTexCoord0 * size, 0., 1.)
+#define qt_Matrix mat4(2./size.x,0,0,0, 0,-2./size.y,0,0, 0,0,1,0, -1,1,0,1)
+`;
 
 // Backdrop pass: the moving picture behind the tiles, drawn full frame.
 const COPY = `#version 300 es
@@ -70,7 +91,7 @@ async function text(url) {
 
 // Resolves #include the way the desktop build does: the widget files first,
 // then the effect's shader folder.
-async function expand(source, base, roots, seen = new Set()) {
+async function expand(source, roots, seen = new Set()) {
   const parts = [];
   let last = 0;
   for (const match of source.matchAll(/^[ \t]*#include\s+"([^"]+)"[ \t]*$/gm)) {
@@ -81,18 +102,24 @@ async function expand(source, base, roots, seen = new Set()) {
     if (seen.has(name)) continue;
     seen.add(name);
     const url = new URL(name, name === "wallpaper-material.glsl" ? roots.widgets : roots.effect);
-    parts.push(await expand(await text(url), url, roots, seen));
+    parts.push(text(url).then((file) => expand(file, roots, seen)));
   }
   parts.push(source.slice(last));
-  return parts.join("");
+  return (await Promise.all(parts)).join("");
 }
 
 export async function loadSharedShader(repository) {
-  const frag = new URL("widgets/common/shaders/liquidglass.frag", repository);
+  const folder = new URL("widgets/common/shaders/", repository);
   const roots = { widgets: new URL("widgets/", repository), effect: new URL("effect/shaders/", repository) };
-  const body = await expand(await text(frag), frag, roots);
-  return "#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\n"
-    + body.replace(/^[ \t]*#version.*$/gm, "");
+  const [mesh, pane, glyph] = await Promise.all(["widget-mesh.vert", "liquidglass.frag", "liquidglasstext.frag"]
+    .map((name) => text(new URL(name, folder))));
+  const vertex = GRID + mesh.split('#include "widget-block.glsl"')[1];
+  const body = await expand(pane.replace("void main()", "void paneMain()") + "\n"
+    + glyph.replace('#include "widget-uniforms.glsl"', "").replace("void main()", "void textMain()"), roots);
+  const fragment = "#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\n"
+    + body.replace(/^[ \t]*#version.*$/gm, "").replace(/layout\(binding = \d+\) /g, "")
+    + "\nvoid main() { if (textGlass) textMain(); else paneMain(); }";
+  return { vertex, fragment };
 }
 
 function compile(gl, type, source) {
@@ -125,7 +152,7 @@ export class SharedGlass {
     this.gl = gl;
     this.canvas = canvas;
     const parallel = gl.getExtension("KHR_parallel_shader_compile");
-    this.material = link(gl, VERTEX, source);
+    this.material = link(gl, source.vertex, source.fragment);
     this.copy = link(gl, VERTEX, COPY);
     this.ready = (async () => {
       if (parallel) {
@@ -149,8 +176,20 @@ export class SharedGlass {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     this.sharp = this.texture();
     this.blurred = this.texture();
+    this.glyph = this.texture();
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.glyph);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     gl.useProgram(this.copy);
     gl.uniform1i(gl.getUniformLocation(this.copy, "sharpBackdrop"), 1);
+  }
+
+  // The text shader reads the signed distance/normal in RGB and coverage in A.
+  uploadGlyph({ width, height, data }) {
+    const gl = this.gl;
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.glyph);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
   }
 
   texture() {
@@ -205,10 +244,12 @@ export class SharedGlass {
     this.set("backdrop", 0);
     this.set("retroFrame", 0);
     this.set("sharpBackdrop", 1);
+    this.set("sdfTex", 2);
+    this.set("maskTex", 2);
     for (const tile of tiles) this.tile(tile);
   }
 
-  tile({ box: [x, y, w, h, radius], settings, clip }) {
+  tile({ box: [x, y, w, h, radius], settings, clip, text = false, depth = 0, detail = 4 }) {
     const gl = this.gl, dpr = this.dpr, W = this.width, H = this.height;
     const px = Math.floor(x * dpr), py = Math.floor((H - y - h) * dpr);
     const pw = Math.ceil((x + w) * dpr) - px, ph = Math.ceil((H - y) * dpr) - py;
@@ -222,6 +263,12 @@ export class SharedGlass {
     }
     const band = (ratio) => Math.min(w, h) * Math.min(.4, ratio);
     const s = settings;
+    // Same pitch and perimeter as widgets/common/MaterialEffect.qml.
+    const pitch = [80, 60, 44, 32, 23, 16, 11, 8][detail - 1];
+    const cells = (span) => depth ? Math.min(128, Math.max(4, 2 + Math.ceil(span / pitch))) : 1;
+    const columns = cells(w), rows = cells(h);
+    this.set("meshInfo", [columns, rows, depth / 100]);
+    this.set("textGlass", text);
     this.set("qt_Opacity", 1);
     this.set("size", [w, h]);
     this.set("cornerRadius", radius);
@@ -248,7 +295,7 @@ export class SharedGlass {
     this.set("finishTint", s.light ? [1, 1, 1] : [0, 0, 0]);
     this.set("finish", [.5, 0, 1, 0]);
     this.set("overlayDarken", [0, 0, 0, 0]);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.drawArrays(gl.TRIANGLES, 0, 6 * columns * rows);
   }
 
   set(name, value) {

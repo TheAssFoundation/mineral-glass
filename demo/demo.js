@@ -11,9 +11,11 @@ import { jadeRanges, patinaRanges } from "./mineralGL/mineral-detail-settings.js
 import { createArcade } from "./mineralGL/retro-games.js";
 import { SharedGlass, loadSharedShader } from "./mineralGL/shared-glass.js";
 import { sharedMaterials, gemCuts, uniformsFor, isLight } from "./mineralGL/shared-materials.js";
+import { createClock } from "./clock.js";
+import { createCursors } from "./cursors.js";
 
 const status = document.querySelector("#status");
-const DPR = Math.min(2, devicePixelRatio || 1);
+const DPR = Math.max(1, Math.min(2, (devicePixelRatio || 1) * Math.min(1, innerWidth / 1200)));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let running = !reduced.matches;
 let clock = 0;
@@ -543,14 +545,45 @@ function countUp() {
 }
 
 async function start() {
+  const shared = [];
+  let glass, desktop, cursors, elders;
+  let last = null, due = 0, request = 0;
+  const motion = document.querySelector("#motion");
+  const elderMotion = document.querySelector("#elder-motion");
+  const loading = document.querySelector("#loading");
+  const schedule = () => { if (!request && !document.hidden) request = requestAnimationFrame(render); };
+  const setMotion = (on) => {
+    running = on;
+    last = null;
+    elderMotion.textContent = motion.textContent = on ? "Pause motion" : "Play motion";
+    document.body.classList.toggle("paused", !on);
+    schedule();
+  };
+  setMotion(running);
+  motion.addEventListener("click", () => setMotion(!running));
+  elderMotion.addEventListener("click", () => setMotion(!running));
   const visible = new Set();
   const watch = new IntersectionObserver((entries) => {
     for (const entry of entries) entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target);
-  }, { rootMargin: "120px" });
+    schedule();
+  });
+  const scene = document.querySelector("#landscape");
+  const collection = document.querySelector("#collection");
+  watch.observe(scene);
+  watch.observe(collection);
+  const errors = [];
+  function report(label, error) {
+    console.error(error);
+    errors.push(`${label}: ${error.message}`);
+    status.textContent = errors.join(" · ");
+  }
+  const sprites = createCursors(setMotion, schedule).then((result) => {
+    cursors = result;
+    schedule();
+  }).catch((error) => report("Cursor preview unavailable", error));
+  const glyphs = createClock().catch((error) => report("Clock unavailable", error));
 
   // Shared shader stages.
-  const shared = [];
-  let glass = null;
   const summonHolder = { summon: () => {} };
   try {
     const source = await loadSharedShader(new URL("../", import.meta.url));
@@ -561,52 +594,59 @@ async function start() {
       const family = section.dataset.family;
       shared.push(createSharedStage(section, family, families[family], (...args) => summonHolder.summon(...args)));
     }
-    const largest = shared.reduce((size, stage) => [Math.max(size[0], stage.size[0]), Math.max(size[1], stage.size[1])], [1, 1]);
+    const largest = shared.reduce((size, stage) => [Math.max(size[0], stage.size[0]), Math.max(size[1], stage.size[1])], [1200, 520]);
     glass.resize(largest[0], largest[1], DPR);
   } catch (error) {
-    console.error(error);
-    status.textContent = `The shared desktop shader could not run here: ${error.message}`;
+    glass = null;
+    shared.length = 0;
+    report("The shared desktop shader could not run here", error);
+  }
+  desktop = await glyphs;
+  await sprites;
+  desktop?.render(glass, cursors?.material ?? "liquid");
+  if (desktop && glass && cursors) loading.hidden = true;
+  else {
+    loading.textContent = !glass && desktop && cursors
+      ? "Showing a plain clock and the cursor set. The live glass shaders need WebGL 2."
+      : errors.join(" · ");
+    if (!desktop || !glass) document.querySelectorAll(".workbench label").forEach((el) => el.hidden = true);
   }
   for (const stage of shared) watch.observe(stage.frame);
+  schedule();
 
-  let elders = null;
   try {
     elders = await startElders();
     watch.observe(elders.frame);
     document.querySelector(".elder-controls").hidden = false;
   } catch (error) {
-    console.error(error);
-    status.textContent = `Chapter I is unavailable in this browser: ${error.message}. It needs WebGL 2 and offscreen canvas compositing.`;
+    report("Chapter I needs WebGL 2 and offscreen canvas compositing", error);
   }
-  if (!glass && !elders) return;
-
-  const motion = document.querySelector("#motion");
-  const label = () => { motion.textContent = running ? "Pause motion" : "Play motion"; };
-  label();
-  motion.addEventListener("click", () => { running = !running; last = null; label(); schedule(); });
-
-  let last = null, due = 0, request = 0, first = true;
-  const schedule = () => { if (!request && !document.hidden) request = requestAnimationFrame(render); };
   document.addEventListener("visibilitychange", () => { last = null; schedule(); });
-  // Only stages on screen are drawn; the first frame draws all of them.
+  // The clock keeps time even when movement and material animation are paused.
+  function minuteTick() {
+    if (!running && visible.has(scene)) schedule();
+    setTimeout(minuteTick, 60010 - Date.now() % 60000);
+  }
+  minuteTick();
   function render(now) {
     request = 0;
-    schedule();
-    if (now < due) return;
+    if (running && visible.size) schedule();
+    if (running && now < due) return;
     due = now + 1000 / 30 - 2;                     // 30 updates per second
     const elapsed = running && last !== null ? Math.min(.1, (now - last) / 1000) : 0;
     last = now;
     clock += elapsed;
-    for (const stage of shared) if (first || visible.has(stage.frame)) stage.render(glass, elapsed);
-    if (elders && (first || visible.has(elders.frame))) elders.render(elapsed);
-    first = false;
-    if (!running) { cancelAnimationFrame(request); request = 0; }
+    if (desktop && visible.has(scene)) desktop.render(glass, cursors?.material ?? "liquid");
+    if (visible.has(scene) || visible.has(collection)) cursors?.render(elapsed);
+    for (const stage of shared) if (visible.has(stage.frame)) stage.render(glass, elapsed);
+    if (elders && visible.has(elders.frame)) elders.render(elapsed);
   }
   // Paused motion still redraws on interaction.
   addEventListener("pointermove", () => { if (!running) schedule(); }, { passive: true });
   addEventListener("click", () => { if (!running) setTimeout(schedule); });
+  addEventListener("change", () => { if (!running) schedule(); });
 
-  status.textContent = "Every pixel above is computed as you watch. RetroGL's games play themselves; the slime is looking at you.";
+  if (!errors.length) status.textContent = "One theme to bind them. Forged on CachyOS by TheAssFoundation.";
   countUp();
   schedule();
 }

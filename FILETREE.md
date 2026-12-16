@@ -23,13 +23,32 @@ mineralGL/
 │   ├── sync.py              Follow Apply, publish complete themes and refresh legacy shake caches
 │   └── mineral-kite.service.in  Optional graphical-session listener
 ├── CMakeLists.txt           Plasma build and install entry point
-├── docs/                    Demo screenshot, test renders and release signing guide
-├── demo/                    Live WebGL demo of every material (GitHub Pages)
+├── docs/                    Test renders, showcase art and release signing guide
+│   ├── showcase.webp        Clickable GitHub preview: a LiquidGL lens and the Assle logo
+│   └── demo.jpg             Original fifteen-material grid still
+├── demo/                    Live desktop and material showcase (GitHub Pages)
 │   ├── index.html           Page and layout
+│   ├── demo.css             Responsive desktop, gallery, chapter and motion styles
 │   ├── demo.js              Tiles, backdrop art, settings and the frame loop
+│   ├── clock.js             Local day/time mask, signed distance field and mesh desktop
+│   ├── twilight.webp        Original alpine citadel wallpaper for the clock and preview
+│   ├── cursors.js           Interactive spring, KWin replay, dock and 47-shape gallery
+│   ├── kwin-trace.json      Sampled time, horizontal position, tilt, magnification and press
+│   ├── export-cursors.py    Build the eight showcase sheets with the desktop cursor baker
+│   ├── cursors/             Lossless sprites, loaded one finish at a time
+│   │   ├── layout.json      Frame ranges, sizes, animation delays and hotspots
+│   │   ├── liquid.webp      LiquidGL cursors
+│   │   ├── black-opal.webp  Black Opal cursors
+│   │   ├── sapphire.webp    Packaged Sapphire cursors
+│   │   ├── patina.webp      Patina cursors
+│   │   ├── amethyst.webp    Amethyst cursors
+│   │   ├── amber.webp       Amber cursors
+│   │   ├── emerald.webp     Emerald cursors
+│   │   └── ruby.webp        Ruby cursors
 │   ├── sync-from-fabgui.sh  Refreshes the files below from a FabGUI checkout
 │   ├── liquidGL/fabgui-glass.js  FabGUI's WebGL renderer
 │   ├── mineralGL/           Profiles, settings, games and shader cores
+│   │   └── shared-glass.js  WebGL 2 adapter for the pane, mesh and text shaders
 │   └── opalGL/opal.glsl     Opal shader core
 ├── effect/                  KWin effect
 │   ├── effect.{cpp,h}       Backdrop capture, masks, material rendering, animation loop

@@ -2,6 +2,32 @@
 
 ## Current build stage
 
+**2026-12-16: All-in-one [desktop showcase](https://theassfoundation.github.io/mineral-glass/demo/)
+for the signed 0.4.1 package.** Public baseline `538b9a8`. Documentation
+and GitHub Pages only. The README now links one 9.92-second LiquidGL
+animation to the combined desktop and lists the exact Plasma names and
+mesh controls of the 15 glass widgets. Checked against the installed AUR
+metadata and QML bindings.
+
+- Fixed the WebGL compile failure from missing `meshInfo` and
+  `meshPosition`. Feed the widget's mesh vertex shader a resizable grid;
+  use the pane and text entry points with the same shared optics. The
+  browser supplies the local clock mask, distance field and wallpaper.
+- Integrated the 906-sample KWin trace and all 47 roles. The eight
+  lossless sheets include every rocking pose and both 12-frame animations.
+  Validated all 81 Sapphire sprites, hotspots and delays against the
+  packaged Xcursors and coverage across all eight sheets.
+- Tested in Chromium on Linux/Vulkan: distinct clock, pointer and dock
+  output for every finish, four mesh settings, minute rollover, motion
+  pause, scrub, live spring and centered press, 4× replay and shrink,
+  12 progress frames, 47 material tiles and reduced motion. Checked
+  widths from 320 to 1440 CSS pixels. Measured 48 cursor updates in 1.61 s
+  at 1440 × 1050. With WebGL 2 deliberately unavailable the page labels
+  the plain clock and keeps the cursor gallery usable.
+- Next: refresh the sprite sheets when the baker or cursor geometry
+  changes. For desktop verification, check the packaged KWin plugin
+  after a fresh Plasma login.
+
 **2026-12-16: [Mineral Glass 0.4.1](https://github.com/TheAssFoundation/mineral-glass/releases/tag/v0.4.1)
 published on GitHub and [the AUR](https://aur.archlinux.org/packages/mineral-glass).**
 Based on public `934b2e8` (the
