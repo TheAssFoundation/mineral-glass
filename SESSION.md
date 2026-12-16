@@ -2,6 +2,23 @@
 
 ## Current build stage
 
+**2026-12-16: 0.4.1 release candidate.** Based on public `934b2e8` (the
+unsigned `v0.4.0` tag). The `cursor/` tree is the tested MineralCursorGL
+implementation from `c0e8ee8`: 47 roles, eight sizes, material sync on
+Apply, bottom-pivot movement and native Shake Cursor support. The Glass
+Text Clock on this base already matches the desktop copy. The existing
+effect, settings, material shaders and widget rendering code are unchanged.
+
+- Imported EliverLara's Tahoe Launcher at `cd16bce` with its licenses.
+  Compared all 49 files with the clone. Only the four default icon references
+  differ; the additional Assle PNG is a scaled, padded copy of the supplied
+  logo. The launcher retains its package ID and custom icon support.
+- Added the public release certificate and pinned its fingerprint in the
+  installer. The separate AUR recipe builds the Wayland cursor and verifies
+  the tag with `makepkg`. See [the release procedure](docs/releasing.md).
+- Next: check the packaged payload, have the maintainer sign the tested
+  commit, verify the signed and rejection paths, and publish the AUR recipe.
+
 **2026-12-12: Mineral Glass Settings tray highlight.** The applet centers its
 existing themed button background in a square sized to the shorter tray
 dimension, so a tall or wide cell does not stretch the highlight past the

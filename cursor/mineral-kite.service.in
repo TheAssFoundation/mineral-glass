@@ -1,0 +1,15 @@
+[Unit]
+Description=Follow the active Mineral Glass material on MineralCursorGL cursors
+PartOf=graphical-session.target
+After=plasma-kwin_wayland.service
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=exec
+ExecStart="@Python3_EXECUTABLE@" -B -u "@KDE_INSTALL_FULL_DATADIR@/mineral-glass/kite/sync.py"
+Restart=on-failure
+RestartSec=5
+Nice=5
+
+[Install]
+WantedBy=graphical-session.target

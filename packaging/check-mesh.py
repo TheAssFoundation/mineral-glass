@@ -14,12 +14,18 @@ def check_widgets(root):
     clock = 'com.jaxparrow07.macoswidgets.clock-glass-text'
     ids = set()
     for meta in applets:
-        plugin = json.loads(meta.read_text())['KPlugin']['Id']
+        info = json.loads(meta.read_text())['KPlugin']
+        plugin = info['Id']
         assert plugin == meta.parent.name and plugin not in ids, plugin
-        ids.add(plugin)
         contents = meta.parent / 'contents'
         config = ET.parse(contents / 'config/main.xml')
         main = (contents / 'ui/main.qml').read_text()
+        if plugin == 'TahoeLauncher':
+            assert info['Icon'] == config.findtext('.//{*}entry[@name="icon"]/{*}default') == 'assle'
+            assert (contents / 'ui/icons/assle.png').is_file()
+            print('Tahoe Launcher and Assle default icon checked')
+            continue  # Upstream launcher, not a glass surface.
+        ids.add(plugin)
         for name, limits in [('meshDepth', (0, 0, 100)), ('meshTessellation', (4, 1, 8))]:
             entries = config.findall(f'.//{{*}}entry[@name="{name}"]')
             assert len(entries) == 1 and entries[0].get('type') == 'Int', (plugin, name)
@@ -28,12 +34,21 @@ def check_widgets(root):
             assert f'{name}:' in main and f'.{name}' in main, (plugin, name)
         if plugin == clock:
             assert 'TextGlass {' in main and 'maskSource: glyphMask' in main
+    assert (widgets / 'applets/TahoeLauncher/metadata.json') in applets
     assert clock in ids and len(ids) >= 15
     print(f'{len(ids)} glass widgets checked, including Glass Text Clock')
 
 
 def check_cursors(root):
     cursors = root / 'MineralKiteMesh/cursors'
+    assert 'Name=MineralCursorGL' in (cursors.parent/'index.theme').read_text().splitlines()
+    standard = set('''default context-menu help pointer progress wait cell crosshair text
+        vertical-text alias copy move no-drop not-allowed grab grabbing e-resize n-resize
+        ne-resize nw-resize s-resize se-resize sw-resize w-resize ew-resize ns-resize
+        nesw-resize nwse-resize col-resize row-resize all-scroll zoom-in zoom-out
+        dnd-ask dnd-move dnd-copy dnd-no-drop color-picker pencil draft pirate'''.split())
+    for name in standard:
+        assert (cursors/name).is_file(), name
     for alias in ('default', 'arrow', 'top_left_arrow'):
         assert (cursors / alias).samefile(cursors / 'left_ptr'), alias
     sizes = [24, 32, 40, 48, 64, 72, 96, 128]
@@ -54,6 +69,62 @@ def check_cursors(root):
             poses[n].add(pixels)
     assert all(len(angles) == 13 for angles in poses.values())
     print('13 different tilt poses at each of 8 sizes, consistent hotspots')
+    # Measure visible pixels relative to the live hotspot. The bottom vertex
+    # must stay put while the tip travels to both sides of the neutral arrow.
+    for i, n in enumerate(sizes):
+        tips, footprints = [], []
+        for angle in range(13):
+            file = cursors / ('left_ptr' if angle == 6 else f'rock-{angle}')
+            data = file.read_bytes()
+            kind, size, start = struct.unpack_from('<3I', data, 16 + 12*i)
+            assert (kind, size) == (image_type, n)
+            width, height, x, y = struct.unpack_from('<4I', data, start+16)
+            alpha = data[start+39:start+36+4*width*height:4]
+            if angle != 6:
+                assert not any(alpha[:width]+alpha[-width:]+alpha[::width]+alpha[width-1::width]), file
+            points = {(j % width-x, j // width-y) for j, a in enumerate(alpha) if a > 96}
+            footprints.append(points)
+            tips.append(min(points, key=lambda p: .57*p[0]+.82*p[1])[0])
+        # Include the keyline consistently: it extends beyond the click
+        # point by up to two pixels on the largest neutral images.
+        assert min(tips[0]-tips[6], tips[6]-tips[-1]) > n*.10, (n, tips)
+        assert all(a >= b for a, b in zip(tips, tips[1:])), (n, tips)
+        def extent(points):
+            return max(.57*u+.82*v for u, v in points)
+        assert max(map(extent, footprints)) - extent(set.intersection(*footprints)) < 1, n
+    print('Rock: clear margins, moving tip and fixed base within one pixel at all sizes')
+    count = 0
+    for file in cursors.iterdir():
+        if file.is_symlink():
+            assert file.resolve().parent == cursors.resolve() and file.is_file(), file
+            continue
+        count += 1
+        data = file.read_bytes()
+        frames = 12 if file.name in ('progress', 'wait') else 1
+        assert struct.unpack_from('<4I', data) == (0x72756358, 16, 0x10000, len(sizes)*frames), file
+        for i, n in enumerate(sizes):
+            seen, hot = set(), set()
+            for frame in range(frames):
+                kind, size, start = struct.unpack_from('<3I', data, 16+12*(frames*i+frame))
+                assert (kind, size) == (image_type, n)
+                header = struct.unpack_from('<9I', data, start)
+                assert header[:4] == (36, kind, n, 1), file
+                width, height = header[4:6]
+                moving = file.name.startswith('rock-')
+                assert width == height and (n < width <= n*1.25 if moving else width == n), file
+                x, y, delay = header[6:]
+                assert x < width and y < height and delay == (70 if frames > 1 else 0), file
+                pixels = data[start+36:start+36+4*width*height]
+                alpha = pixels[3::4]
+                assert len(alpha) == width*height and min(alpha) == 0 and max(alpha) == 255, (file, n)
+                if file.name in ('crosshair', 'wait'):
+                    assert (x, y) == (n//2, n//2) and not alpha[n*y+x], file
+                elif not moving:
+                    assert alpha[n*y+x], (file, n, x, y)
+                seen.add(pixels)
+                hot.add((x, y))
+            assert len(hot) == 1 and len(seen) == frames, (file, n)
+    print(f'{count} cursor files; standard roles, aliases, hotspots and both animated loops checked')
 
 
 if __name__ == '__main__':

@@ -117,7 +117,7 @@ KCM.SimpleKCM {
           id: iconDialog
 
           function setCustomButtonImage(image) {
-              configGeneral.cfg_customButtonImage = image || configGeneral.cfg_icon || "start-here-kde-symbolic"
+              configGeneral.cfg_customButtonImage = image || configGeneral.cfg_icon || "assle"
               configGeneral.cfg_useCustomButtonImage = true;
           }
 
@@ -157,7 +157,7 @@ KCM.SimpleKCM {
               text: i18nc("@item:inmenu Reset icon to default", "Clear Icon")
               icon.name: "edit-clear"
               onClicked: {
-                  configGeneral.cfg_icon = "start-here-kde-symbolic"
+                  configGeneral.cfg_icon = "assle"
                   configGeneral.cfg_useCustomButtonImage = false
               }
           }

@@ -4,6 +4,7 @@
 mineralGL/
 ├── README.md                Materials, install and update, credits, contributing
 ├── NOTICE.md                Upstream sources and revisions
+├── KEYS.asc                 Public OpenPGP certificate for signed release tags
 ├── LICENSE                  GNU GPL v3
 ├── licenses/                GPL-2.0 for imported KWin code, AGPL-3.0 for Mineral Glass's own files
 ├── SESSION.md               Development and validation notes
@@ -11,9 +12,18 @@ mineralGL/
 ├── install.sh               Installer and updater (curl one-liner, daily timer off by default, tray shortcut)
 ├── package-mesh.sh          Export this commit and build the Arch test package
 ├── packaging/               PKGBUILD template and widget and cursor checks
-├── cursor/                  KWin tilt effect and offscreen Mineral Kite mesh renderer
+├── cursor/                  MineralCursorGL (MineralKiteMesh on disk)
+│   ├── CMakeLists.txt       Build cursors; separately install KiteEffect and KiteSync
+│   ├── main.cpp             KWin spring motion, button reset and native Shake Cursor image updates
+│   ├── metadata.json        Mineral Kite Tilt desktop effect metadata
+│   ├── bake.py              Bottom-pivot projection, EGL mesh shading and multisize Xcursor encoder
+│   ├── shapes.py            Rock and legacy poses, gem solids, frame sequences, click points and aliases
+│   ├── Texture.qml          Mineral Glass widget on a fixed studio backdrop
+│   ├── material.py          Offscreen Qt Quick Vulkan texture sampler
+│   ├── sync.py              Follow Apply, publish complete themes and refresh legacy shake caches
+│   └── mineral-kite.service.in  Optional graphical-session listener
 ├── CMakeLists.txt           Plasma build and install entry point
-├── docs/                    Demo screenshot and test renders
+├── docs/                    Demo screenshot, test renders and release signing guide
 ├── demo/                    Live WebGL demo of every material (GitHub Pages)
 │   ├── index.html           Page and layout
 │   ├── demo.js              Tiles, backdrop art, settings and the frame loop
@@ -44,6 +54,12 @@ mineralGL/
     ├── wallpaper-material.glsl  Qt Quick sampling and material pass
     ├── common/              LiquidGlass, TextGlass, MaterialEffect, MeshSlider, WidgetColors, shaders
     ├── applets/             Calendar, clocks, music, photos, timer, weather
+    │   ├── com.jaxparrow07.macoswidgets.clock-glass-text/  Mineral Glass day and time
+    │   └── TahoeLauncher/   EliverLara's Plasma application launcher
+    │       ├── LICENSE      Upstream GPL-2.0 text
+    │       ├── metadata.json  Upstream identity and Assle widget icon
+    │       └── contents/    Launcher QML, configuration, translations and icons
+    │           └── ui/icons/assle.png  Default panel and widget-list icon
     ├── local.liquidsystemload/  CPU, GPU and RAM widget
     └── org.mineralgl.settings/  Tray shortcut to the settings module
 ```

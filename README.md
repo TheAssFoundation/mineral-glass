@@ -11,14 +11,44 @@ and every surface follows it.
 **[Open the live demo ↗](https://theassfoundation.github.io/mineral-glass/demo/)** · every material rendered in your browser by the
 same shader code the desktop uses. Click one for a close-up. It needs WebGL 2.
 
-## Test the mesh widgets and Mineral Kite
+## MineralCursorGL, Glass Text Clock and Tahoe Launcher
 
-On Arch or CachyOS x86-64 with Plasma Wayland and KWin 6.8+, build this branch
-as a regular user with Git and base-devel installed. Use a separate checkout
-to keep local work intact.
+The `mineral-glass` Arch package includes all three from 0.4.1. Log out and
+back in after installing, then choose the parts you want:
+
+- **MineralCursorGL**: select it under **System Settings → Cursors**. Enable
+  **Mineral Kite Tilt** in Desktop Effects for motion. To follow your Mineral
+  Glass material, run `systemctl --user enable --now mineral-kite.service`.
+  Pick a material in Mineral Glass Settings and click **Apply**.
+- **Glass Text Clock**: choose **Add Widgets → Glass Text Clock**. The day
+  and time use the live material. Existing clocks keep their settings.
+- **Tahoe Launcher**: choose **Add Widgets → Tahoe Launcher**. The default
+  button is the Assle™ logo. If you already chose a custom image, use
+  **Clear Icon** in the launcher's settings to return to the default.
+
+The cursor tip trails fast movements by up to 9°, springs back and centers
+on press for accurate clicks and drags. KDE's **Shake Cursor** controls
+enlargement and shrinking. The enlarged arrow keeps its material and motion.
+Applications that draw their own pointers control their own motion.
+
+The optional user service samples the same `LiquidGlass` shader as the
+widgets, using Qt Quick Vulkan on a fixed backdrop. It takes one frame per
+Apply, even for animated materials. Mesa EGL maps the texture onto 47 cursor
+shapes at eight sizes, including animated wait and progress rings. The theme
+keeps its `MineralKiteMesh` ID. Unknown shapes fall back to Breeze.
+
+To stop following Apply, run `systemctl --user disable --now mineral-kite.service`.
+The last material stays in use. To restore the packaged Sapphire cursors,
+move the generated `MineralKiteMesh` symlinks out of `~/.local/share/icons`
+and `~/.icons`, then reselect the theme.
+
+### Testing a checkout on Arch
+
+To build the separate test package on Arch or CachyOS x86-64 with Plasma
+Wayland and KWin 6.8+, use a clean checkout with Git and base-devel installed:
 
 ```bash
-git clone --single-branch --branch mesh-widgets-kite https://github.com/TheAssFoundation/mineral-glass.git mineral-glass-mesh
+git clone --single-branch https://github.com/TheAssFoundation/mineral-glass.git mineral-glass-mesh
 cd mineral-glass-mesh
 ./package-mesh.sh --install
 ```
@@ -28,7 +58,7 @@ prints the cache directory containing the archive, checksum in the PKGBUILD
 and finished package. Run `./package-mesh.sh` for a build without installing
 the result. Both modes let makepkg prompt for missing dependencies.
 `./package-mesh.sh --prepare` exports just the sources and recipe.
-The standalone `install.sh` tracks main and will skip this branch.
+The standalone `install.sh` only accepts signed releases.
 
 **The test package replaces the AUR mineral-glass package.** Review the
 pacman conflict prompt. If you have the older standalone install, disable
@@ -37,32 +67,18 @@ and resolve any unowned file conflicts before switching. Your layout,
 plasmoid IDs and personal configuration stay in place. The script warns
 about user-local widget copies that could take precedence.
 
-After installing, log out and back in.
-
-1. In System Settings → Cursors select **Mineral Kite Mesh**. Enable
-   **Mineral Kite Tilt** in Desktop Effects. Turn the effect off for a
-   stationary gem. Other pointers inherit Breeze.
-2. Keep **Mineral Glass** enabled in Desktop Effects. Use an existing **Glass
-   Text Clock** or add one from Add Widgets. The day and time share the
-   live Mineral Glass material. Switch materials to check the effect.
-3. Open a widget's Appearance page (Glass on Liquid System Load). Try
-   **Mesh depth 55%** and **Tessellation 4**. Drag a corner, then compare
-   levels 1 and 8. The higher levels add smaller triangles. Depth zero
-   restores the flat two-triangle surface. These settings are per instance
-   and independent of the global Gem cut. All 15 glass widgets are included.
+Open a glass widget's Appearance page (Glass on Liquid System Load). Try
+**Mesh depth 55%** and **Tessellation 4**. Drag a corner, then compare levels
+1 and 8. The higher levels add smaller triangles. Depth zero restores the
+flat two-triangle surface. These settings are per instance and independent
+of the global Gem cut. All 15 glass widgets are included.
 
 The widget shader builds relief on a resizable grid, capped at 128 cells
 per axis, and lights the triangle normals. Text masks and click targets stay
 in the original plane. Static materials need no animation timer for this.
 
-The build renders the original 11-vertex, 18-triangle Kite with Mesa EGL
-at 13 tilt angles and eight cursor sizes. The KWin effect selects a pose
-when you move the mouse and returns to neutral at rest. It only changes
-KWin-managed arrows in this theme. Applications supplying their own cursor
-surfaces can show a static pointer. The cursor lighting is baked and does
-not sample the desktop. Sapphire is the default. Rebuild with
-`KITE_GEM=amethyst ./package-mesh.sh --install` for another gem.
-The other options are `tourmaline` and `sunstone`.
+To change the fallback gem, use `KITE_GEM=amethyst ./package-mesh.sh --install`.
+The other options are `sapphire` (default), `tourmaline` and `sunstone`.
 
 To update, run `git pull --ff-only && ./package-mesh.sh --install` from
 this checkout. Rebuild after KWin ABI changes. To go back, disable the tilt
@@ -119,8 +135,11 @@ translucency and polish.
 - **Widget module** (`org.mineralgl`): `LiquidGlass`, `TextGlass`,
   `WidgetColors` and friends, for widgets that refract the wallpaper, including
   video wallpapers.
-- **Desktop widgets**: calendar, analog and digital clocks, world clocks, now
-  playing, photos, timer, weather and system load.
+- **Desktop widgets**: Glass Text Clock, calendar, analog and digital clocks,
+  world clocks, now playing, photos, timer, weather and system load.
+- **Tahoe Launcher**, with the Assle™ logo as its default icon.
+- **MineralCursorGL**, with optional motion and material sync on KWin 6.8+
+  Wayland (included in the Arch build).
 - **Tray shortcut** that opens the settings module.
 - **Live demo** (`demo/`): a static page that renders every material with
   WebGL 2.
@@ -132,12 +151,16 @@ translucency and polish.
   draw Classic glass.
 - To build: CMake, a C++20 compiler, KDE Frameworks 6 with ECM, Qt 6 with
   ShaderTools, KDecoration3, libepoxy, XCB/X11 development files, Python 3.
+- For a manual build with MineralCursorGL, add `-DMINERALGL_MESH_CURSOR=ON`
+  to CMake. It needs KWin 6.8+ Wayland, PyQt6, Pillow and Mesa. Material
+  sync also requires a working Vulkan driver.
 
 Developed on CachyOS with Plasma 6.8 and an AMD Radeon RX 9070 XT.
 
 ## Install and update
 
-Arch and CachyOS: install [`mineral-glass`](https://aur.archlinux.org/packages/mineral-glass)
+Arch and CachyOS: [import the release key](#verifying-releases) before your
+first signed build, then install [`mineral-glass`](https://aur.archlinux.org/packages/mineral-glass)
 from the AUR and update it through the same package workflow. The AUR build
 targets Plasma Wayland and its settings panel omits the automatic updater.
 Before migrating from the standalone
@@ -228,23 +251,23 @@ that directory first.
 
 ## Verifying releases
 
-Releases are git tags (`vX.Y.Z`) signed with the Mineral Glass release key:
+Starting with `v0.4.1`, releases use signed Git tags. The earlier `v0.4.0`
+tag predates the cursor update and Tahoe Launcher. It is unsigned.
 
-- Fingerprint: `<FULL_FINGERPRINT>`
-- Public key: [`KEYS.asc`](KEYS.asc) in this repository, also on GitHub
-  (`https://github.com/TheAssFoundation.gpg`) and `keys.openpgp.org`.
-
-Compare the fingerprint from at least two of those places, then check a tag:
+Download the [public key](https://raw.githubusercontent.com/TheAssFoundation/mineral-glass/main/KEYS.asc)
+as `KEYS.asc` or use the copy at the root of this checkout. Check its fingerprint
+against `validpgpkeys` in the [AUR recipe](https://aur.archlinux.org/cgit/aur.git/tree/PKGBUILD?h=mineral-glass)
+before importing it into your user keyring:
 
 ```sh
+gpg --show-keys --fingerprint KEYS.asc
+# 9A45 54E8 F9C1 AEE5 DEAE  83FD 9542 3928 DE04 E860
 gpg --import KEYS.asc
-gpg --fingerprint <FULL_FINGERPRINT>
-git verify-tag v0.4.0
 ```
 
-The AUR package checks the same signature when it builds (`validpgpkeys` in the
-PKGBUILD), and the standalone updater checks it before every build. Releases
-before the first signed tag are not signed.
+The AUR build and standalone updater check the tag against this fingerprint.
+To verify it yourself in a Git checkout, run `git verify-tag v0.4.1`.
+
 ## Use
 
 - **Glass** tab: material, blur, refraction, highlight.
@@ -287,8 +310,11 @@ Mineral Glass stands on other people's work. Thank you to:
   the Plasma shell this effect and its settings module grew out of.
 - **Jack Faith (jaxparrow07)** for
   [liquidglass-kde-widgets](https://github.com/jaxparrow07/liquidglass-kde-widgets),
-  the source of the desktop widgets. The Photos widget includes work by
+  the source of Glass Text Clock and the other glass widgets. The Photos widget includes work by
   **RoxasYTB**.
+- **EliverLara** for [Tahoe Launcher](https://github.com/EliverLara/TahoeLauncher).
+  The only customization is the Assle™ default icon. The launcher keeps its
+  original authors, translations and licenses.
 - **taj-ny** for
   [kwin-effects-forceblur](https://github.com/taj-ny/kwin-effects-forceblur)
   and **4v3ngR** for

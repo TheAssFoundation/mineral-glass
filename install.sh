@@ -41,7 +41,7 @@ case "${repo,,}" in
 esac
 # Full fingerprint of the Mineral Glass release signing key. KEYS.asc in the
 # repository holds the public key; only a signature by this exact key passes.
-release_key="<FULL_FINGERPRINT>"
+release_key="9A4554E8F9C1AEE5DEAE83FD95423928DE04E860"
 prefix="${MINERALGL_PREFIX:-/usr}"
 data="${XDG_DATA_HOME:-$HOME/.local/share}/mineralGL"
 state="${XDG_STATE_HOME:-$HOME/.local/state}/mineralGL"

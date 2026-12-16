@@ -38,7 +38,7 @@ git archive --format=tar --prefix=mineral-glass/ "$commit" > "$out/mineral-glass
 checksum=$(sha256sum "$out/mineral-glass.tar")
 stamp=$(git show -s --format=%ct "$commit")
 git show "$commit:packaging/PKGBUILD.in" | sed \
-    -e "s/@VERSION@/0.3.0.r$stamp.g${commit:0:10}.$gem/g" \
+    -e "s/@VERSION@/0.4.1.r$stamp.g${commit:0:10}.$gem/g" \
     -e "s/@SHA256@/${checksum%% *}/g" -e "s/@GEM@/$gem/g" > "$out/PKGBUILD"
 bash -n "$out/PKGBUILD"
 [[ "$action" == --prepare ]] && exit 0
@@ -59,6 +59,7 @@ cd -- "$out"
 PKGDEST="$out" SRCDEST="$out" BUILDDIR="$out" makepkg "${args[@]}"
 echo "Package output: $out"
 if [[ "$action" == --install ]]; then
-    echo "Log out and back in. Select Mineral Kite Mesh under Cursors and enable Mineral Kite Tilt under Desktop Effects."
+    echo "Log out and back in. Select MineralCursorGL under Cursors and enable Mineral Kite Tilt under Desktop Effects."
+    echo "To follow Mineral Glass on Apply: systemctl --user enable --now mineral-kite.service"
     echo "Glass Text Clock and the other glass widgets now have Mesh depth and Tessellation in their settings."
 fi

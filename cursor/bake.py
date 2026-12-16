@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Bake the Mineral Kite mesh into fixed-hotspot Xcursors with offscreen Mesa."""
+"""Bake the MineralCursorGL gem meshes into Xcursors with offscreen Mesa."""
 import argparse
 import ctypes as ct
 import math
 import os
 from pathlib import Path
 import struct
+
+from PIL import Image, ImageFilter
+from shapes import ALIASES, HEADING, SIZES, shapes
 
 # Right-handed object space, +Z toward the viewer. Vertex 0 is the click point.
 V = [(0,0,0),(.36,-.64,0),(.27,-.85,0),(0,-1,0),(-.27,-.85,0),
@@ -32,7 +35,7 @@ def geometry():
         d = dot(n,a)
         assert max(dot(n,p)-d for p in V)<1e-6
         for i,p in enumerate((a,b,c)):
-            verts.extend((*p,*n,float(i==0),float(i==1),float(i==2)))
+            verts.extend((*p,*n,float(i==0),float(i==1),float(i==2),1.))
         planes.extend((*n,d))
     return verts,planes
 
@@ -40,13 +43,15 @@ VS = """#version 330 core
 layout(location=0) in vec3 pos;
 layout(location=1) in vec3 norm;
 layout(location=2) in vec3 corner;
+layout(location=3) in float polish;
 uniform vec2 screen, tip, angle;
-uniform float span;
+uniform float span, heading;
 out vec3 local, bary;
+flat out float grade;
 flat out vec3 face;
 flat out mat3 rot;
 void main(){
-    float x=angle.x, y=angle.y, z=0.605;
+    float x=angle.x, y=angle.y, z=heading;
     mat3 X=mat3(1,0,0, 0,cos(x),sin(x), 0,-sin(x),cos(x));
     mat3 Y=mat3(cos(y),0,-sin(y), 0,1,0, sin(y),0,cos(y));
     mat3 Z=mat3(cos(z),sin(z),0, -sin(z),cos(z),0, 0,0,1);
@@ -54,17 +59,18 @@ void main(){
     vec3 p=rot*pos;
     vec2 px=tip+span*p.xy*vec2(1,-1);
     gl_Position=vec4((px/screen*2.-1.)*vec2(1,-1),-p.z*.5,1);
-    face=norm; local=pos; bary=corner;
+    face=norm; local=pos; bary=corner; grade=polish;
 }
 """
 FS = """#version 330 core
 in vec3 local, bary;
+flat in float grade;
 flat in vec3 face;
 flat in mat3 rot;
 uniform vec3 tint;
 uniform vec4 plane[18];
-uniform int wire;
-uniform float span;
+uniform int glyph, textured;
+uniform sampler2D material;
 out vec4 frag;
 // Read the exit facet from the actual convex mesh. The rasterizer supplies
 // the entry point, surface normal and coverage of each visible triangle.
@@ -90,7 +96,7 @@ vec3 studio(vec3 d){
     return vec3(.045,.06,.13)+vec3(.54,.73,1.)*pow(a,4.)
           +vec3(1.3,1.36,1.5)*box+vec3(2.7,2.6,2.25)*strip;
 }
-void main(){
+vec3 kite(vec3 body){
     vec3 p=local;
     vec3 eye=normalize(vec3((rot*p).xy*.37-vec2(.11,-.17),-1));
     vec3 view=transpose(rot)*eye;
@@ -112,31 +118,53 @@ void main(){
     vec3 n=rot*face;
     float fres=pow(1.-clamp(dot(-eye,n),0.,1.),4.);
     float soft=max(0.,dot(n,normalize(vec3(-.45,.8,.27))));
-    vec3 col=(.13+light*1.33+soft*.6)*tint*exp(-path*(1.-tint)*.97);
+    vec3 col=(.13+light*1.33+soft*.6)*body*exp(-path*(1.-body)*.97);
     col+=reflection*(.155+.67*fres)+vec3(.018,.04,.12)*soft;
     col+=vec3(.75,.86,1.)*pow(max(0.,dot(n,normalize(vec3(.21,.6,.79)))),22.);
     col=pow(clamp(col,0.,1.),vec3(.72));
+    // Keep the texture visible even on the bright table and in deep facets.
+    return textured!=0 ? mix(body*(.74+.31*soft),col,.59) : col;
+}
+vec3 crown(vec3 body){
+    vec3 n=face;
+    float key=dot(n,normalize(vec3(-.55,.76,.32)));
+    vec3 reflected=studio(reflect(vec3(0.,0.,-1.),n));
+    float glint=pow(max(0.,dot(n,normalize(vec3(-.31,.52,.79)))),22.);
+    float core=.95+.24*sin(5.*local.x-6.*local.y);
+    vec3 col=body*(n.z>.999 ? core : .72+.66*key);
+    col+=reflected*(.095+.14*(1.-n.z)) + vec3(.85,.95,1.)*(glint*.65+.18*max(0.,key));
+    col=mix(col,vec3(.96,1.,1.),clamp((grade-1.)*.95,0.,.95));
+    return mix(vec3(.025,.041,.085),col,min(1.,grade));
+}
+void main(){
+    // UVs belong to the stone, not the screen. The material stays registered
+    // while the original kite rolls and its internal reflections travel.
+    vec2 uv=glyph!=0 ? local.xy*vec2(1.,-1.) : vec2(.5+local.x*1.21,-local.y);
+    vec3 body=textured!=0 ? texture(material,clamp(.04+.92*uv+.038*face.xy,.01,.99)).rgb : tint;
+    vec3 col=glyph!=0 ? crown(body) : kite(body);
     vec3 edge=bary/max(fwidth(bary),vec3(.00001));
-    // Don't draw a seam through the flat table in polished mode.
-    if(wire==0 && face.z>.999) edge.y=1000.;
+    if(face.z>.999) {
+        if(glyph!=0) edge=vec3(1000.);
+        else edge.y=1000.; // no seam through the Kite's table
+    }
     float d=min(edge.x,min(edge.y,edge.z));
-    float line=1.-smoothstep(.05,.98,d);
-    if(wire!=0) col=mix(vec3(.025,.06,.115)+.095*tint,vec3(.67,1.,.98),1.-smoothstep(.45,1.85,d));
-    else col=mix(col,vec3(.76,.95,1.),line*(span>100.?.66:.32));
+    float line=1.-smoothstep(.3,2.1,d);
+    col=mix(col,vec3(.84,.96,1.),line*(glyph!=0?.44:.75)*min(grade,1.));
     frag=vec4(col,1.);
 }
 """
-# Minimal EGL and GL bindings, no Python packages required.
+# Minimal EGL and GL bindings.
 I,U,B,R,P,S=ct.c_int,ct.c_uint,ct.c_ubyte,ct.c_float,ct.c_void_p,ct.c_char_p
 def api(lib,name,ret,*args):
     fn=getattr(lib,name)
     fn.restype,fn.argtypes=ret,args
     return fn
 class View:
-    def __init__(self):
+    def __init__(self, color, texture=None):
         # A build should work inside makepkg without a display or a GPU.
         os.environ['EGL_PLATFORM']='surfaceless'
         os.environ['LIBGL_ALWAYS_SOFTWARE']='1'
+        os.environ.setdefault('LP_NUM_THREADS','4')
         self.egl=e=ct.CDLL('libEGL.so.1')
         self.gl=g=ct.CDLL('libGL.so.1')
         for name,rt,args in [
@@ -155,12 +183,12 @@ class View:
         self.display=d=check(e.eglGetDisplay(None))
         check(e.eglInitialize(d,None,None))
         check(e.eglBindAPI(0x30a2))  # desktop OpenGL
-        # Pbuffer, desktop GL, 8-bit RGBA. The largest bake is 128 * 4.
+        # Pbuffer, desktop GL, 8-bit RGBA and depth for overlapping cuts.
         cfg,count=P(),I()
-        options=attrs(0x3033,1,0x3040,8,0x3024,8,0x3023,8,0x3022,8,0x3021,8)
+        options=attrs(0x3033,1,0x3040,8,0x3024,8,0x3023,8,0x3022,8,0x3021,8,0x3025,24)
         check(e.eglChooseConfig(d,options,ct.byref(cfg),1,ct.byref(count)))
         check(count.value)
-        self.surface=p=check(e.eglCreatePbufferSurface(d,cfg,attrs(0x3057,512,0x3056,512)))
+        self.surface=p=check(e.eglCreatePbufferSurface(d,cfg,attrs(0x3057,640,0x3056,640)))
         self.ctx=check(e.eglCreateContext(d,cfg,None,attrs(0x3098,3,0x30fb,3,0x30fd,1)))
         check(e.eglMakeCurrent(d,p,p,self.ctx))
         for name,rt,args in [
@@ -169,6 +197,8 @@ class View:
           ('AttachShader',None,[U,U]),('DeleteShader',None,[U]),('LinkProgram',None,[U]),
           ('GetProgramiv',None,[U,U,P]),('GetProgramInfoLog',None,[U,I,P,P]),('UseProgram',None,[U]),
           ('GenVertexArrays',None,[I,P]),('BindVertexArray',None,[U]),('GenBuffers',None,[I,P]),
+          ('GenTextures',None,[I,P]),('BindTexture',None,[U,U]),('TexParameteri',None,[U,U,I]),
+          ('TexImage2D',None,[U,I,I,I,I,I,U,U,P]),
           ('BindBuffer',None,[U,U]),('BufferData',None,[U,ct.c_ssize_t,P,U]),
           ('EnableVertexAttribArray',None,[U]),('VertexAttribPointer',None,[U,I,U,B,I,P]),
           ('GetUniformLocation',I,[U,S]),('Uniform1i',None,[I,I]),('Uniform1f',None,[I,R]),
@@ -196,21 +226,37 @@ class View:
             g.glGetProgramInfoLog(pr,len(buf),None,buf)
             raise RuntimeError(buf.value)
         g.glUseProgram(pr)
-        self.loc={n:g.glGetUniformLocation(pr,n.encode()) for n in ('screen','tip','angle','span','plane','wire','tint')}
+        self.loc={n:g.glGetUniformLocation(pr,n.encode()) for n in
+                  ('screen','tip','angle','span','heading','plane','glyph','tint','material','textured')}
         assert min(self.loc.values())>=0
+        g.glUniform3f(self.loc['tint'],*GEMS[color][1])
+        g.glUniform1i(self.loc['textured'],int(texture is not None))
+        g.glUniform1i(self.loc['material'],0)
+        tex=U()
+        g.glGenTextures(1,ct.byref(tex))
+        g.glBindTexture(0x0DE1,tex)
+        w,h,pixels=texture or (1,1,b'\xff'*4)
+        g.glTexImage2D(0x0DE1,0,0x8058,w,h,0,0x1908,0x1401,pixels)
+        for param in (0x2800,0x2801):
+            g.glTexParameteri(0x0DE1,param,0x2601) # linear, no mipmaps
         verts,planes=geometry()
+        self.kite=self.buffer(verts)
+        self.glyph=self.buffer([])
+        g.glUniform4fv(self.loc['plane'],len(F),(R*len(planes))(*planes))
+        g.glEnable(0x0B44) # backface culling
+        g.glEnable(0x0B71) # depth test
+    def buffer(self,verts):
+        g=self.gl
         vao,vbo=U(),U()
         g.glGenVertexArrays(1,ct.byref(vao))
         g.glBindVertexArray(vao)
         g.glGenBuffers(1,ct.byref(vbo))
         g.glBindBuffer(0x8892,vbo)
         g.glBufferData(0x8892,4*len(verts),(R*len(verts))(*verts),0x88E4)
-        for i in range(3):
+        for i in range(4):
             g.glEnableVertexAttribArray(i)
-            g.glVertexAttribPointer(i,3,0x1406,0,36,12*i)
-        g.glUniform4fv(self.loc['plane'],len(F),(R*len(planes))(*planes))
-        # The gem is closed and convex, so only one front face covers each sample.
-        g.glEnable(0x0B44)
+            g.glVertexAttribPointer(i,1 if i==3 else 3,0x1406,0,40,12*i)
+        return vao,vbo
     def close(self):
         e,d=self.egl,self.display
         e.eglMakeCurrent(d,None,None,None)
@@ -222,15 +268,26 @@ class View:
         g.glViewport(0,0,w,h)
         g.glUniform2f(self.loc['screen'],w,h)
         g.glClearColor(*bg)
-        g.glClear(0x4000)
-    def draw(self,x,y,size,pitch,roll,gem=0,wire=False):
+        g.glClear(0x4000|0x0100)
+    def draw(self,x,y,size,pitch,roll,heading,triangles=None):
         g,l=self.gl,self.loc
+        vao,vbo=self.glyph if triangles else self.kite
+        g.glBindVertexArray(vao)
+        if triangles:
+            verts=[]
+            for tri,grade in triangles:
+                a,b,c=[(u/32,-v/32,w/32) for u,v,w in tri]
+                n=normal(sub(b,a),sub(c,a))
+                for i,p in enumerate((a,b,c)):
+                    verts.extend((*p,*n,float(i==0),float(i==1),float(i==2),grade))
+            g.glBindBuffer(0x8892,vbo)
+            g.glBufferData(0x8892,4*len(verts),(R*len(verts))(*verts),0x88E0)
         g.glUniform2f(l['tip'],x,y)
         g.glUniform2f(l['angle'],pitch,roll)
+        g.glUniform1f(l['heading'],heading)
         g.glUniform1f(l['span'],size)
-        g.glUniform1i(l['wire'],int(wire))
-        g.glUniform3f(l['tint'],*GEMS[gem][1])
-        g.glDrawArrays(4,0,len(F)*3)
+        g.glUniform1i(l['glyph'],int(bool(triangles)))
+        g.glDrawArrays(4,0,len(triangles or F)*3)
     def read(self,w,h):
         data=(B*(4*w*h))()
         self.gl.glReadPixels(0,0,w,h,0x1908,0x1401,data)
@@ -238,39 +295,71 @@ class View:
         if err: raise RuntimeError('OpenGL error '+hex(err))
         return bytes(data)
 
-def sprite(v,n,color,roll):
-    # 4x supersampling. Keep the black keyline narrow on the smallest sizes.
-    q=4
-    s=n*q
-    hot=max(1,round(n*.026))
-    v.clear(s,s,(0,0,0,0))
-    v.draw((hot+.5)*q,(hot+.5)*q,(s-2*(hot+.75)*q)/.86,.06,roll,color)
-    raw=v.read(s,s)
-    step=s*4
-    rgba=b''.join(raw[y*step:(y+1)*step] for y in range(s-1,-1,-1))
-    rows=[int.from_bytes(bytes(bool(t) for t in rgba[i*step+3:(i+1)*step:4]),'little') for i in range(s)]
-    r=max(3,round(.024*s))
-    rim=[]
-    for i in range(s):
-        bits=0
-        for row in rows[max(0,i-r):min(s,i+r+1)]: bits|=row
-        rim.append((bits<<8*r)|(bits>>8*r))
-    pixels=bytearray()
-    for y in range(0,s,q):
-        for x in range(0,s,q):
-            count=red=green=blue=0
-            for j in range(y,y+q):
-                for i in range(x,x+q):
-                    t=j*step+i*4
-                    if rgba[t+3]:
-                        red+=rgba[t]; green+=rgba[t+1]; blue+=rgba[t+2]; count+=1
-                    elif (rim[j]>>(8*i))&1:
-                        red+=9; green+=13; blue+=30; count+=1
-            # Premultiplied ARGB, in little-endian byte order.
-            pixels.extend((blue//16,green//16,red//16,255*count//16))
-    return hot,pixels
+def render(v,frame):
+    # One supersampled master per pose. The padding lets us project the
+    # original tip to each size's exact pixel centre without another GL draw.
+    side=640 if frame.rock else 512
+    v.clear(side,side,(0,0,0,0))
+    if frame.kite:
+        x,y,length,heading,roll=frame.kite
+        span=length*12 or 384/.86
+        pitch=.06
+        tx,ty=64+x*12,64+y*12
+        if frame.rock:
+            # Pin the bottom of the stone (V[3]) at its neutral projection.
+            # This vertex is on the roll axis. Only pitch and heading move it.
+            radius=span*math.cos(pitch)
+            tx=128+radius*(math.sin(HEADING)-math.sin(heading))
+            ty=128+radius*(math.cos(HEADING)-math.cos(heading))
+        v.draw(tx,ty,span,pitch,roll,heading)
+    if frame.triangles:
+        v.draw(64,64,384,0,0,0,frame.triangles)
+    im=Image.frombytes('RGBA',(side,side),v.read(side,side),'raw','RGBA',0,-1)
+    # A dark outer keyline and the shader's bright inner facet edges make
+    # the silhouettes legible on both light and dark surfaces.
+    rim=Image.new('RGBA',im.size,(8,12,25,0))
+    rim.putalpha(im.getchannel('A').filter(ImageFilter.BoxBlur(9)).point(lambda x:min(255,32*x)))
+    return Image.alpha_composite(rim,im).convert('RGBa')
 
-def bake(v,folder,color=0):
+
+def sprite(master,frame,n):
+    side=n
+    if frame.kite and not frame.kite[2]:
+        x=y=max(1,round(n*.026))
+        step=384/(n-2*(x+.75))
+        origin=64
+        if frame.rock:
+            # Keep the nominal Xcursor size and scale. Add transparent space
+            # for the tip's arc without shrinking the stone or moving the base.
+            origin=128
+            side+=math.ceil(n*.19)
+            x+=side-n
+            y+=math.ceil(n*.12)
+        u,v=origin-(x+.5)*step,origin-(y+.5)*step
+        box=(u,v,u+side*step,v+side*step)
+    else:
+        x,y=(round(t*n/32) for t in frame.hot)
+        box=(64,64,448,448)
+    # A box filter integrates coverage without ringing into transparent pixels.
+    image=master.resize((side,side),Image.Resampling.BOX,box=box)
+    return side,x,y,image.tobytes('raw','BGRa') # premultiplied little-endian ARGB
+
+
+def write_cursor(path,frames,v):
+    count=len(frames)*len(SIZES)
+    pos=16+12*count
+    file=bytearray(struct.pack('<4I',0x72756358,16,0x10000,count))
+    chunks=bytearray()
+    masters=[render(v,frame) for frame in frames]
+    for n in SIZES:
+        for master,frame in zip(masters,frames):
+            side,x,y,pixels=sprite(master,frame,n)
+            file+=struct.pack('<3I',0xfffd0002,n,pos+len(chunks))
+            chunks+=struct.pack('<9I',36,0xfffd0002,n,1,side,side,x,y,frame.delay)+pixels
+    path.write_bytes(file+chunks)
+
+
+def bake(v,folder,label):
     folder.mkdir(parents=True,exist_ok=True)
     mesh=['# Mineral Kite. Vertex 1 is the tip. +Z faces the camera, +Y is up.',
           'o MineralKite']+['v %g %g %g'%p for p in V]+['s off']
@@ -280,33 +369,32 @@ def bake(v,folder,color=0):
     cursors=theme/'cursors'
     cursors.mkdir(parents=True, exist_ok=True)
     (theme/'index.theme').write_text(
-        '[Icon Theme]\nName=Mineral Kite Mesh\nComment='+GEMS[color][0]+
-        ' pointer with optional KWin tilt\nInherits=breeze_cursors\n')
-    sizes=[24,32,40,48,64,72,96,128]
-    for tilt in range(-6,7):
-        pos=16+12*len(sizes)
-        file=bytearray(struct.pack('<4I',0x72756358,16,0x10000,len(sizes)))
-        chunks=bytearray()
-        for n in sizes:
-            hot,pix=sprite(v,n,color,.04+tilt*.05)
-            file+=struct.pack('<3I',0xfffd0002,n,pos+len(chunks))
-            chunks+=struct.pack('<9I',36,0xfffd0002,n,1,n,n,hot,hot,0)+pix
-        name='left_ptr' if tilt==0 else f'kite-{tilt+6}'
-        (cursors/name).write_bytes(file+chunks)
-    for name in ['default','arrow','top_left_arrow']:
-        link=cursors/name
-        if link.is_symlink() and os.readlink(link)=='left_ptr':
-            continue
-        link.symlink_to('left_ptr')
-    print('Baked',GEMS[color][0],'Mineral Kite into',theme)
+        '[Icon Theme]\nName=MineralCursorGL\nComment='+label+
+        ' faceted cursors with optional KWin tilt\nInherits=breeze_cursors\n')
+    for name,frames in shapes():
+        write_cursor(cursors/name,frames,v)
+    for target,names in ALIASES.items():
+        for name in names.split():
+            link=cursors/name
+            if link.is_symlink() and os.readlink(link)==target:
+                continue
+            link.symlink_to(target)
+    print('Baked',label,'MineralCursorGL into',theme)
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder',type=Path)
-    parser.add_argument('--gem',choices=[g[0].lower() for g in GEMS],default='sapphire')
+    source=parser.add_mutually_exclusive_group()
+    source.add_argument('--gem',choices=[g[0].lower() for g in GEMS],default='sapphire')
+    source.add_argument('--material',action='store_true',help='Use the active Mineral Glass widget profile')
     args=parser.parse_args()
-    view=View()
+    color=[g[0].lower() for g in GEMS].index(args.gem)
+    sample=None
+    if args.material:
+        from material import texture
+        sample=texture()
+    view=View(color,sample)
     try:
-        bake(view,args.folder,[g[0].lower() for g in GEMS].index(args.gem))
+        bake(view,args.folder,'Mineral Glass' if sample else GEMS[color][0])
     finally:
         view.close()
