@@ -16,8 +16,23 @@ effect, settings, material shaders and widget rendering code are unchanged.
 - Added the public release certificate and pinned its fingerprint in the
   installer. The separate AUR recipe builds the Wayland cursor and verifies
   the tag with `makepkg`. See [the release procedure](docs/releasing.md).
-- Next: check the packaged payload, have the maintainer sign the tested
-  commit, verify the signed and rejection paths, and publish the AUR recipe.
+- Published the tested source on `main` at `c2a8b346c0e8e3f4e5e6febc72b76a09a1ebd3a1`.
+  Local AUR commit `ccec005` is staged for release. Before signing, built a
+  checksummed archive of this commit with the same build, check and package
+  functions. AppStream, all 15 glass widgets, Tahoe Launcher, 8 cursor sizes
+  and both animation loops passed. KDE found both applets in the extracted
+  package. The icon matched at 1:1 and resolved at six HiDPI sizes. The
+  extracted Qt Quick module rendered a Vulkan texture and the resulting
+  183 cursor names matched the active theme byte-for-byte. The existing
+  effect's AutoMoc and deprecated KConfig sync warnings remain. Both the
+  installer and makepkg rejected unsigned `v0.4.0` as intended.
+- **Paused before publishing**: maintainer-signed `v0.4.1` is missing.
+  Verify the tag against the pinned public key and the exact candidate
+  commit before pushing. If the maintainer selects a replacement key,
+  update the public certificate and fingerprint in both repos and retest
+  the new candidate before signing. Then test with and without the public
+  key, build from the signed tag and publish the AUR recipe. No desktop
+  install or tag replacement was performed.
 
 **2026-12-12: Mineral Glass Settings tray highlight.** The applet centers its
 existing themed button background in a square sized to the shorter tray
