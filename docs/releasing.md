@@ -10,7 +10,7 @@ fingerprint.
 
 ## Release key
 
-- Fingerprint: `9A4554E8F9C1AEE5DEAE83FD95423928DE04E860`
+- Fingerprint: `4432F6A5D9B5FB41D61706F957510BE6600288FE`
 - Public key: [`KEYS.asc`](../KEYS.asc) at the top of this repository.
 
 ## Cutting a release (maintainer)
@@ -22,7 +22,7 @@ if a tag is already public. From the tested checkout, replace `X.Y.Z` and
 
 ```sh
 git show --no-patch --oneline COMMIT
-git -c gpg.format=openpgp tag -s -u 9A4554E8F9C1AEE5DEAE83FD95423928DE04E860 \
+git -c gpg.format=openpgp tag -s -u 4432F6A5D9B5FB41D61706F957510BE6600288FE \
     -m "Mineral Glass X.Y.Z" vX.Y.Z COMMIT
 git verify-tag vX.Y.Z
 git rev-parse 'vX.Y.Z^{commit}'
@@ -41,7 +41,7 @@ signed tag as its source:
 makedepends+=('git')
 source=("$pkgname::git+$url.git#tag=v$pkgver?signed")
 sha256sums=('SKIP')
-validpgpkeys=('9A4554E8F9C1AEE5DEAE83FD95423928DE04E860')
+validpgpkeys=('4432F6A5D9B5FB41D61706F957510BE6600288FE')
 ```
 
 `?signed` makes makepkg run `git verify-tag` and reject a tag that is not signed
@@ -54,7 +54,7 @@ to `1` for a new upstream version.
 ## Checks before publishing
 
 ```sh
-gpg --import keys/pgp/9A4554E8F9C1AEE5DEAE83FD95423928DE04E860.asc
+gpg --import keys/pgp/4432F6A5D9B5FB41D61706F957510BE6600288FE.asc
 makepkg --verifysource -f          # must pass
 GNUPGHOME="$(mktemp -d)" makepkg --verifysource -f   # must FAIL: key not known
 makepkg --printsrcinfo > .SRCINFO

@@ -261,7 +261,7 @@ before importing it into your user keyring:
 
 ```sh
 gpg --show-keys --fingerprint KEYS.asc
-# 9A45 54E8 F9C1 AEE5 DEAE  83FD 9542 3928 DE04 E860
+# 4432 F6A5 D9B5 FB41 D617  06F9 5751 0BE6 6002 88FE
 gpg --import KEYS.asc
 ```
 
