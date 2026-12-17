@@ -2,7 +2,7 @@
     "KPlugin": {
         "Authors": [{"Name": "Mineral Glass contributors"}],
         "Category": "Appearance",
-        "Description": "Turn the MineralCursorGL arrow into the direction of travel, refract the desktop and glint at rest. Rock KDE’s enlarged Shake Cursor.",
+        "Description": "Turn and refract the MineralCursorGL arrow with the same motion and tip alignment at every Shake Cursor size.",
         "EnabledByDefault": false,
         "License": "GPL-3.0",
         "Name": "Mineral Kite Tilt"

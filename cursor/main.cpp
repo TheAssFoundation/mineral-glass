@@ -21,8 +21,8 @@
 namespace KWin
 {
 
-// Keep KWin's pointer and hotspot for input. Replace only its ordinary
-// Mineral arrow's pixels; KDE still owns Shake Cursor magnification.
+// KDE owns input and Shake Cursor's scale curve. Both sizes use one lens,
+// one motion clock and the same unfiltered pointer position.
 class MineralKiteEffect final : public Effect
 {
     Q_OBJECT
@@ -41,7 +41,17 @@ public:
             m_zoomTheme = {};
             updateShake();
         });
-        connect(cursors, &Cursors::hiddenChanged, this, &MineralKiteEffect::reset);
+        connect(cursors, &Cursors::hiddenChanged, this, [this, cursors] {
+            // Shake Cursor hides the pointer *before* constructing its item.
+            // Never reset the pose in the middle of that hand-off.
+            if (cursors->isCursorHidden()) {
+                QTimer::singleShot(0, this, &MineralKiteEffect::updateShake);
+            } else {
+                restoreShake();
+                damage();
+                if (!m_timer.isActive()) rest();
+            }
+        });
         connect(cursors, &Cursors::currentCursorChanged, this, &MineralKiteEffect::reset);
         connect(mouse, &Cursor::cursorChanged, this, &MineralKiteEffect::reset);
         m_idle.setSingleShot(true);
@@ -65,6 +75,15 @@ public:
                                     &MineralKiteEffect::updateShake, Qt::SingleShotConnection);
             }
         });
+        connect(effects->scene(), &WorkspaceScene::preFrameRender, this, [this] {
+            if (m_shake && m_shake->parentItem()) {
+                const double scale = m_shake->parentItem()->transform().m11();
+                if (scale != m_scale) {
+                    m_scale = scale;
+                    damage();
+                }
+            }
+        });
         updateShake();
         QDBusConnection::sessionBus().registerObject(QStringLiteral("/org/mineralgl/Kite"), this,
                                                      QDBusConnection::ExportScriptableSlots);
@@ -75,7 +94,7 @@ public:
                 return;
             }
             if (!m_timer.isActive()) {
-                if (!m_shake && !arrow()) {
+                if (!arrow()) {
                     return;
                 }
                 m_elapsed.start();
@@ -88,7 +107,7 @@ public:
                 m_flash.invalidate();
                 m_pose.gleam = -1;
             }
-            if (!m_shake) damage();
+            damage();
         });
         reset();
     }
@@ -128,8 +147,11 @@ public:
         }
         if (!region.intersects(view.mapToDeviceCoordinatesAligned(Rect(m_box)))) return ok;
         if (!m_lens) m_lens = std::make_unique<KiteLens>();
-        if (!m_lens->prepare(src->image())
-            || !m_lens->draw(target, view, m_box, m_last, src->hotspot(), src->size(),
+        const bool zoom = m_shake && !m_zoomImage.isNull();
+        const QSizeF size = src->size() * m_scale;
+        const QPointF hot = zoom ? m_zoomHotspot * size.width() : src->hotspot() * m_scale;
+        if (!m_lens->prepare(zoom ? m_zoomImage : src->image())
+            || !m_lens->draw(target, view, m_box, m_last, hot, size,
                              m_pose.angle, m_pose.bank, m_pose.gleam)) {
             m_failed = true;
             releaseArrow();
@@ -156,14 +178,16 @@ public Q_SLOTS:
     }
 
 private:
-    static QByteArray pose(int level)
+    void restoreShake()
     {
-        return level ? QByteArrayLiteral("rock-") + QByteArray::number(level + 6) : QByteArrayLiteral("left_ptr");
+        if (m_shake) m_shake->setOpacity(m_shakeOpacity);
+        m_shake.clear();
+        m_scale = 1;
     }
 
     void updateShake()
     {
-        m_shake.clear();
+        restoreShake();
         auto *mouse = Cursors::self()->mouse();
         if (!Cursors::self()->isCursorHidden() || effects->isScreenLocked()
             || mouse->themeName() != QStringLiteral("MineralKiteMesh")) {
@@ -178,37 +202,32 @@ private:
             }
             for (auto *child : item->childItems()) {
                 if (auto *image = qobject_cast<ImageItem *>(child)) {
-                    if (m_zoomTheme.isEmpty()) {
-                        m_zoomTheme = CursorTheme(mouse->themeName(), mouse->themeSize(), image->image().devicePixelRatio());
+                    const auto ratio = image->image().devicePixelRatio();
+                    if (m_zoomTheme.isEmpty() || m_zoomTheme.devicePixelRatio() != ratio) {
+                        m_zoomTheme = CursorTheme(mouse->themeName(), mouse->themeSize(), ratio);
+                        m_zoomImage = {};
+                        const auto sprites = m_zoomTheme.shape("left_ptr");
+                        if (!sprites.isEmpty() && !sprites.first().data().isNull()) {
+                            m_zoomImage = sprites.first().data();
+                            m_zoomHotspot = sprites.first().hotspot() / m_zoomImage.deviceIndependentSize().width();
+                        }
                     }
                     m_shake = image;
-                    showShake(0);
+                    m_shakeOpacity = image->opacity();
+                    m_scale = item->transform().m11();
+                    damage();
                     return;
                 }
             }
         }
-    }
-
-    void showShake(int level)
-    {
-        const auto sprites = m_zoomTheme.shape(pose(level));
-        if (sprites.isEmpty()) {
-            return;
-        }
-        const auto &sprite = sprites.first();
-        const auto image = sprite.data();
-        if (m_shake->image().cacheKey() != image.cacheKey()) {
-            m_shake->setImage(image);
-            m_shake->setPosition(-sprite.hotspot());
-            m_shake->setSize(image.deviceIndependentSize());
-        }
+        reset();
     }
 
     ShapeCursorSource *arrow() const
     {
         auto *cursors = Cursors::self();
         auto *mouse = cursors->mouse();
-        if (cursors->currentCursor() != mouse || cursors->isCursorHidden() || effects->isScreenLocked()) {
+        if (cursors->currentCursor() != mouse || (cursors->isCursorHidden() && !m_shake) || effects->isScreenLocked()) {
             return nullptr;
         }
         auto *src = qobject_cast<ShapeCursorSource *>(mouse->source());
@@ -225,6 +244,7 @@ private:
 
     void releaseArrow()
     {
+        if (m_shake) m_shake->setOpacity(m_shakeOpacity);
         if (m_hidden) {
             m_hidden = false;
             effects->scene()->cursorItem()->setOpacity(m_opacity);
@@ -243,7 +263,8 @@ private:
             releaseArrow();
             return;
         }
-        const int radius = qCeil(src->size().width() * 1.25) + 2;
+        if (m_shake) m_shake->setOpacity(0);
+        const int radius = qCeil(src->size().width() * m_scale * 1.25) + 2;
         const QRect next(m_last.toPoint() - QPoint(radius, radius), QSize(2*radius, 2*radius));
         if (!m_box.isEmpty() && next != m_box) effects->addRepaint(Rect(m_box));
         m_box = next;
@@ -261,47 +282,25 @@ private:
         m_idle.stop();
         m_motion.invalidate();
         m_flash.invalidate();
-        m_lean = m_velocity = 0;
         m_pose = {};
         m_travel = {};
         releaseArrow();
         damage();
         rest();
-        if (m_shake) {
-            showShake(0);
-        }
     }
 
     void advance()
     {
-        auto *src = arrow();
-        if (!src && !m_shake) {
+        if (!arrow()) {
             reset();
             return;
         }
         const double elapsed = m_elapsed.restart();
         const auto travel = m_travel;
         m_travel = {};
-        if (!m_shake) {
-            if (m_pose.advance(travel, elapsed, m_motion.isValid() ? m_motion.elapsed() : 0,
-                               m_flash.isValid() ? m_flash.elapsed() : -1)) rest();
-            damage();
-            return;
-        }
-        const double dt = std::clamp(elapsed / 1000., .004, .050);
-        const double goal = std::clamp((travel.x() - .69*travel.y()) / (dt * 210.), -6., 6.);
-        const int steps = std::ceil(dt / .005);
-        const double step = dt / steps;
-        for (int i = 0; i < steps; ++i) {
-            m_velocity += (1600. * (goal - m_lean) - 30. * m_velocity) * step;
-            m_lean += m_velocity * step;
-        }
-        if (goal == 0 && std::abs(m_lean) < .25 && std::abs(m_velocity) < 8.) {
-            reset();
-            return;
-        }
-        const int level = qRound(std::clamp(m_lean, -6., 6.));
-        showShake(level);
+        if (m_pose.advance(travel, elapsed, m_motion.isValid() ? m_motion.elapsed() : 0,
+                           m_flash.isValid() ? m_flash.elapsed() : -1)) rest();
+        damage();
     }
 
     std::unique_ptr<KiteLens> m_lens;
@@ -311,6 +310,9 @@ private:
     QPointer<ImageItem> m_shake;
     QMetaObject::Connection m_pending;
     CursorTheme m_zoomTheme;
+    QImage m_zoomImage;
+    QPointF m_zoomHotspot;
+    double m_scale = 1, m_shakeOpacity = 1;
     QPointF m_last;
     QTimer m_timer;
     QElapsedTimer m_elapsed;
@@ -318,8 +320,6 @@ private:
     QElapsedTimer m_motion, m_flash;
     QPointF m_travel;
     KiteMotion m_pose;
-    double m_lean = 0;
-    double m_velocity = 0;
 };
 
 KWIN_EFFECT_FACTORY_SUPPORTED_ENABLED(MineralKiteEffect, "metadata.json", return true;, return false;)
