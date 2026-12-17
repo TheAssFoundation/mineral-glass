@@ -38,7 +38,7 @@ git archive --format=tar --prefix=mineral-glass/ "$commit" > "$out/mineral-glass
 checksum=$(sha256sum "$out/mineral-glass.tar")
 stamp=$(git show -s --format=%ct "$commit")
 git show "$commit:packaging/PKGBUILD.in" | sed \
-    -e "s/@VERSION@/0.4.1.r$stamp.g${commit:0:10}.$gem/g" \
+    -e "s/@VERSION@/0.4.3.r$stamp.g${commit:0:10}.$gem/g" \
     -e "s/@SHA256@/${checksum%% *}/g" -e "s/@GEM@/$gem/g" > "$out/PKGBUILD"
 bash -n "$out/PKGBUILD"
 [[ "$action" == --prepare ]] && exit 0

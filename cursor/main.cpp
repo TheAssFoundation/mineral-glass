@@ -8,6 +8,7 @@
 #include "scene/imageitem.h"
 #include "scene/workspacescene.h"
 #include "lens.h"
+#include "motion.h"
 #include <QRandomGenerator>
 
 #include <QDBusConnection>
@@ -83,7 +84,10 @@ public:
             m_travel += delta;
             m_motion.start();
             m_idle.stop();
-            m_flash.invalidate();
+            if (m_flash.isValid()) {
+                m_flash.invalidate();
+                m_pose.gleam = -1;
+            }
             if (!m_shake) damage();
         });
         reset();
@@ -126,7 +130,7 @@ public:
         if (!m_lens) m_lens = std::make_unique<KiteLens>();
         if (!m_lens->prepare(src->image())
             || !m_lens->draw(target, view, m_box, m_last, src->hotspot(), src->size(),
-                             m_angle, m_bank, m_gleam)) {
+                             m_pose.angle, m_pose.bank, m_pose.gleam)) {
             m_failed = true;
             releaseArrow();
         } else if (!m_hidden) {
@@ -257,8 +261,8 @@ private:
         m_idle.stop();
         m_motion.invalidate();
         m_flash.invalidate();
-        m_lean = m_velocity = m_angle = m_goal = m_bank = 0;
-        m_gleam = -1;
+        m_lean = m_velocity = 0;
+        m_pose = {};
         m_travel = {};
         releaseArrow();
         damage();
@@ -275,29 +279,16 @@ private:
             reset();
             return;
         }
-        const double dt = std::clamp(m_elapsed.restart() / 1000., .004, .050);
+        const double elapsed = m_elapsed.restart();
         const auto travel = m_travel;
         m_travel = {};
         if (!m_shake) {
-            if (!travel.isNull()) {
-                m_goal = std::atan2(travel.y(), travel.x()) + M_PI_2 + .605;
-            }
-            const bool moving = m_motion.isValid() && m_motion.elapsed() < 180;
-            if (!moving) m_goal = 0;
-            const double t = m_flash.isValid() ? m_flash.elapsed() / 850. : 1.;
-            const double wiggle = t < 1 ? std::sin(4*M_PI*t) * std::sin(M_PI*t) : 0;
-            m_gleam = t < 1 ? 1.55*t - .25 : -1;
-            const double error = std::remainder(m_goal + .19*wiggle - m_angle, 2*M_PI);
-            m_angle = std::remainder(m_angle + error * (1 - std::exp(-(moving ? 36 : 18)*dt)), 2*M_PI);
-            const double roll = std::clamp(error * 1.8 + wiggle + travel.manhattanLength() / 24., -1., 1.);
-            m_bank += (roll - m_bank) * (1 - std::exp(-20*dt));
-            if (!moving && t >= 1 && std::abs(m_angle) < .005 && std::abs(m_bank) < .01) {
-                m_angle = m_bank = 0;
-                rest();
-            }
+            if (m_pose.advance(travel, elapsed, m_motion.isValid() ? m_motion.elapsed() : 0,
+                               m_flash.isValid() ? m_flash.elapsed() : -1)) rest();
             damage();
             return;
         }
+        const double dt = std::clamp(elapsed / 1000., .004, .050);
         const double goal = std::clamp((travel.x() - .69*travel.y()) / (dt * 210.), -6., 6.);
         const int steps = std::ceil(dt / .005);
         const double step = dt / steps;
@@ -326,7 +317,7 @@ private:
     QTimer m_idle;
     QElapsedTimer m_motion, m_flash;
     QPointF m_travel;
-    double m_angle = 0, m_goal = 0, m_bank = 0, m_gleam = -1;
+    KiteMotion m_pose;
     double m_lean = 0;
     double m_velocity = 0;
 };

@@ -26,6 +26,7 @@ mineralGL/
 │   ├── CMakeLists.txt       Build cursors; separately install KiteEffect and KiteSync
 │   ├── main.cpp             KWin direction, bank, idle motion, button reset and Shake Cursor
 │   ├── lens.h               Cursor-sized GPU backdrop copy, rotated gem, refraction and glint
+│   ├── motion.h             Short-arc steering, bank smoothing and timed one-second return
 │   ├── metadata.json        Mineral Kite Tilt desktop effect metadata
 │   ├── bake.py              Bottom-pivot projection, EGL mesh shading and multisize Xcursor encoder
 │   ├── shapes.py            Rock and legacy poses, gem solids, frame sequences, click points and aliases

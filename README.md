@@ -58,7 +58,8 @@ package includes both components alongside the clock and other widgets.
   **Clear Icon** in the launcher's settings to return to the default.
 
 The arrow points in the direction of travel, banks through turns and
-settles back to its diagonal at rest. Its tip stays on the click point.
+returns to its diagonal at a constant rate over one second after a brief
+pause. Moving again interrupts the return. Its tip stays on the click point.
 The facets refract a small patch of the desktop, with an occasional glint
 and wiggle while idle. Pressing a button restores the native pointer for
 clicks and drags. KDE's **Shake Cursor** controls
