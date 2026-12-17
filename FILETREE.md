@@ -10,6 +10,7 @@ mineralGL/
 ├── SESSION.md               Development and validation notes
 ├── FILETREE.md              This file
 ├── build/kite-test/         Local KWin 6.8.4 comparison (ignored by Git)
+│   ├── preview.py           Interactive nested Wayland preview with private sweep settings
 │   ├── review.html          Embedded sweep, cursor motion, refraction and timing evidence
 │   ├── receipt.json         Binary hashes and compositor paint timestamps
 │   ├── liquidglass.so       Desktop sweep test plugin

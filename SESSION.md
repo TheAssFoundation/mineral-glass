@@ -2,6 +2,13 @@
 
 ## Current build stage
 
+**2026-12-17: GitHub main updated to `601b8ad`, interactive preview launched.**
+Verified the remote commit and both local test plugin paths in windowed KWin.
+`python3 build/kite-test/preview.py` opens a private session; Space toggles
+its sweep, Esc exits. Host sweep remains off. Final translucent 4K test:
+200 paints in 10 s versus 423 installed. Next: desktop feedback before
+packaging. The installed and AUR release is still 0.4.2-1.
+
 **2026-12-17: Local Labradorite sweep and live Kite test, KWin 6.8.4.**
 
 Branch `test/labradorite-kite-20261217`, based on `8c34794`. No installation
