@@ -9,6 +9,13 @@ mineralGL/
 ├── licenses/                GPL-2.0 for imported KWin code, AGPL-3.0 for Mineral Glass's own files
 ├── SESSION.md               Development and validation notes
 ├── FILETREE.md              This file
+├── build/0.4.3-1/preflight/ Archive-based build checks (ignored by Git)
+│   ├── preview.py           Isolated smooth-return preview launcher
+│   ├── mineralkite.so       Timed steering and return test plugin
+│   ├── liquidglass.so       Matched sweep and glass effect
+│   ├── libmineralglwidgets.so  Matched Qt Quick widgets
+│   ├── receipt.json         Plugin hashes and motion test results
+│   └── preflight.log        makepkg build and checks
 ├── build/kite-test/         Local KWin 6.8.4 comparison (ignored by Git)
 │   ├── preview.py           Interactive nested Wayland preview with private sweep settings
 │   ├── review.html          Embedded sweep, cursor motion, refraction and timing evidence

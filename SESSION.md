@@ -2,6 +2,17 @@
 
 ## Current build stage
 
+**2026-12-17: 0.4.3 preflight passed; waiting for maintainer signature.**
+Public GitHub main is `0f2a8394e8d1cd4af28fe1b3abc4ccc4d5b20c5c`.
+After 180 ms without input the Kite takes the shortest arc back at a
+constant rate for 1000 ms. Steering, speed, bank and idle wiggle use shorter
+time-based blends. Tested 24 directions at 30/60/120/144/240 Hz, eight
+return checkpoints, interruption, angle wrap, delayed frame and idle settle.
+Archive-based makepkg preflight passed CTest, 15 widgets, launcher and
+71 cursor files. Local AUR commit `4dc9cb7` awaits signed `v0.4.3` on the
+exact public commit. Next: verify fingerprint and commit, push tag, build
+from signed source, then publish and verify AUR (SSH identity `~/.ssh/aur`).
+
 **2026-12-17: GitHub main updated to `601b8ad`, interactive preview launched.**
 Verified the remote commit and both local test plugin paths in windowed KWin.
 `python3 build/kite-test/preview.py` opens a private session; Space toggles
