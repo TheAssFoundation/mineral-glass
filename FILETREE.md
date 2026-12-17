@@ -9,6 +9,12 @@ mineralGL/
 ├── licenses/                GPL-2.0 for imported KWin code, AGPL-3.0 for Mineral Glass's own files
 ├── SESSION.md               Development and validation notes
 ├── FILETREE.md              This file
+├── build/kite-test/         Local KWin 6.8.4 comparison (ignored by Git)
+│   ├── review.html          Embedded sweep, cursor motion, refraction and timing evidence
+│   ├── receipt.json         Binary hashes and compositor paint timestamps
+│   ├── liquidglass.so       Desktop sweep test plugin
+│   ├── libmineralglwidgets.so  Qt Quick sweep test module
+│   └── mineralkite.so       Live refracting cursor test plugin
 ├── build/0.4.2-1/           Local release output (ignored by Git)
 │   ├── mineral-glass-0.4.2-1-x86_64.pkg.tar.zst  Arch build from the signed tag
 │   └── receipt.json         Source, package, signature, Vulkan and publication checks
@@ -17,7 +23,8 @@ mineralGL/
 ├── packaging/               PKGBUILD template and widget and cursor checks
 ├── cursor/                  MineralCursorGL (MineralKiteMesh on disk)
 │   ├── CMakeLists.txt       Build cursors; separately install KiteEffect and KiteSync
-│   ├── main.cpp             KWin spring motion, button reset and native Shake Cursor image updates
+│   ├── main.cpp             KWin direction, bank, idle motion, button reset and Shake Cursor
+│   ├── lens.h               Cursor-sized GPU backdrop copy, rotated gem, refraction and glint
 │   ├── metadata.json        Mineral Kite Tilt desktop effect metadata
 │   ├── bake.py              Bottom-pivot projection, EGL mesh shading and multisize Xcursor encoder
 │   ├── shapes.py            Rock and legacy poses, gem solids, frame sequences, click points and aliases

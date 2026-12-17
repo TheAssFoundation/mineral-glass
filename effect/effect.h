@@ -28,6 +28,7 @@
 
 #include <QList>
 #include <QElapsedTimer>
+#include <QTimer>
 #include <QColor>
 #include <QRegion>
 #include <QStringList>
@@ -425,6 +426,8 @@ private:
     };
     SharedMaterial m_material;
     GlassMaterials::MaterialClock m_materialClock; ///< Phases shared by every animated surface.
+    QTimer m_sweepTimer;
+    Region m_sweepDamage;
     GlassMaterials::EyeRoaming m_eyeRoaming;       ///< Where the SlimeGL eyes currently sit.
     RetroArcade m_retroArcade;                     ///< RetroGL games; created on first use.
     std::unique_ptr<GLTexture> m_retroTexture;     ///< The arcade frame.

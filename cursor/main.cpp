@@ -7,6 +7,8 @@
 #include "pointer_input.h"
 #include "scene/imageitem.h"
 #include "scene/workspacescene.h"
+#include "lens.h"
+#include <QRandomGenerator>
 
 #include <QDBusConnection>
 #include <QElapsedTimer>
@@ -18,8 +20,8 @@
 namespace KWin
 {
 
-// Use KWin's ordinary pointer and, during Shake Cursor, its own magnified
-// image. KDE still owns detection, positioning, magnification and deflation.
+// Keep KWin's pointer and hotspot for input. Replace only its ordinary
+// Mineral arrow's pixels; KDE still owns Shake Cursor magnification.
 class MineralKiteEffect final : public Effect
 {
     Q_OBJECT
@@ -39,6 +41,15 @@ public:
             updateShake();
         });
         connect(cursors, &Cursors::hiddenChanged, this, &MineralKiteEffect::reset);
+        connect(cursors, &Cursors::currentCursorChanged, this, &MineralKiteEffect::reset);
+        connect(mouse, &Cursor::cursorChanged, this, &MineralKiteEffect::reset);
+        m_idle.setSingleShot(true);
+        connect(&m_idle, &QTimer::timeout, this, [this] {
+            if (m_box.isEmpty()) return;
+            m_flash.start();
+            m_elapsed.start();
+            m_timer.start();
+        });
         connect(effects, &EffectsHandler::screenLockingChanged, this, [this] {
             reset();
             updateShake();
@@ -69,21 +80,62 @@ public:
                 m_elapsed.start();
                 m_timer.start();
             }
-            // Signed travel perpendicular to the sloping kite, independent
-            // of how many mouse reports arrive in this animation interval.
-            m_travel += delta.x() - .69 * delta.y();
+            m_travel += delta;
+            m_motion.start();
+            m_idle.stop();
+            m_flash.invalidate();
+            if (!m_shake) damage();
         });
+        reset();
     }
 
     ~MineralKiteEffect() override
     {
         QDBusConnection::sessionBus().unregisterObject(QStringLiteral("/org/mineralgl/Kite"));
-        reset();
+        releaseArrow();
+        if (m_lens) {
+            effects->makeOpenGLContextCurrent();
+            m_lens.reset();
+        }
     }
 
     bool isActive() const override
     {
-        return false; // No painting hook is needed.
+        return !m_box.isEmpty();
+    }
+
+    void prePaintScreen(ScreenPrePaintData &data) override
+    {
+        // Redraw the entire sample footprint on partial backdrop damage;
+        // otherwise the previous arrow can get refracted into the next.
+        if (data.paint.intersects(m_box)) data.paint += m_box;
+        effects->prePaintScreen(data);
+    }
+
+    bool paintScreen(const RenderTarget &target, const RenderViewport &view, int mask,
+                     const Region &region, LogicalOutput *screen) override
+    {
+        const bool ok = effects->paintScreen(target, view, mask, region, screen);
+        auto *src = arrow();
+        if (!ok || m_box.isEmpty()) return ok;
+        if (!src || !target.framebuffer()) {
+            releaseArrow();
+            return ok;
+        }
+        if (!region.intersects(view.mapToDeviceCoordinatesAligned(Rect(m_box)))) return ok;
+        if (!m_lens) m_lens = std::make_unique<KiteLens>();
+        if (!m_lens->prepare(src->image())
+            || !m_lens->draw(target, view, m_box, m_last, src->hotspot(), src->size(),
+                             m_angle, m_bank, m_gleam)) {
+            m_failed = true;
+            releaseArrow();
+        } else if (!m_hidden) {
+            auto *item = effects->scene()->cursorItem();
+            m_opacity = item->opacity();
+            item->setOpacity(0);
+            m_hidden = true;
+        }
+        return ok;
     }
 
 public Q_SLOTS:
@@ -160,7 +212,7 @@ private:
             return nullptr;
         }
         const auto shape = src->shape();
-        if ((src == m_owned && shape == m_pose) || shape == "default" || shape == "left_ptr"
+        if (shape == "default" || shape == "left_ptr"
             || shape == "arrow" || shape == "top_left_arrow" || shape == "op_left_arrow") {
             return src;
         }
@@ -169,19 +221,48 @@ private:
 
     void releaseArrow()
     {
-        auto src = m_owned;
-        m_owned.clear();
-        // A client may have requested text, resize, etc. since the last tick.
-        if (src && src->shape() == m_pose) {
-            src->setShape(m_original);
+        if (m_hidden) {
+            m_hidden = false;
+            effects->scene()->cursorItem()->setOpacity(m_opacity);
         }
+        if (!m_box.isEmpty()) {
+            effects->addRepaint(Rect(m_box));
+            m_box = {};
+        }
+    }
+
+    void damage()
+    {
+        auto *src = arrow();
+        if (!src || m_failed || input()->pointer()->buttons() || !effects->isOpenGLCompositing()
+            || src->size().isEmpty() || effects->animationTimeFactor() <= 0) {
+            releaseArrow();
+            return;
+        }
+        const int radius = qCeil(src->size().width() * 1.25) + 2;
+        const QRect next(m_last.toPoint() - QPoint(radius, radius), QSize(2*radius, 2*radius));
+        if (!m_box.isEmpty() && next != m_box) effects->addRepaint(Rect(m_box));
+        m_box = next;
+        effects->addRepaint(Rect(m_box));
+    }
+
+    void rest()
+    {
+        m_timer.stop();
+        if (!m_box.isEmpty()) m_idle.start(QRandomGenerator::global()->bounded(5200, 10200));
     }
 
     void reset()
     {
-        m_timer.stop();
-        m_lean = m_velocity = m_travel = 0;
+        m_idle.stop();
+        m_motion.invalidate();
+        m_flash.invalidate();
+        m_lean = m_velocity = m_angle = m_goal = m_bank = 0;
+        m_gleam = -1;
+        m_travel = {};
         releaseArrow();
+        damage();
+        rest();
         if (m_shake) {
             showShake(0);
         }
@@ -190,15 +271,34 @@ private:
     void advance()
     {
         auto *src = arrow();
-        if ((!src && !m_shake) || (m_owned && src != m_owned)) {
+        if (!src && !m_shake) {
             reset();
             return;
         }
-        // Damped spring in pose units. Substep late ticks so a stalled
-        // compositor cannot fling the tip past the +/-9 degree limit.
         const double dt = std::clamp(m_elapsed.restart() / 1000., .004, .050);
-        const double goal = std::clamp(m_travel / (dt * 210.), -6., 6.);
-        m_travel = 0;
+        const auto travel = m_travel;
+        m_travel = {};
+        if (!m_shake) {
+            if (!travel.isNull()) {
+                m_goal = std::atan2(travel.y(), travel.x()) + M_PI_2 + .605;
+            }
+            const bool moving = m_motion.isValid() && m_motion.elapsed() < 180;
+            if (!moving) m_goal = 0;
+            const double t = m_flash.isValid() ? m_flash.elapsed() / 850. : 1.;
+            const double wiggle = t < 1 ? std::sin(4*M_PI*t) * std::sin(M_PI*t) : 0;
+            m_gleam = t < 1 ? 1.55*t - .25 : -1;
+            const double error = std::remainder(m_goal + .19*wiggle - m_angle, 2*M_PI);
+            m_angle = std::remainder(m_angle + error * (1 - std::exp(-(moving ? 36 : 18)*dt)), 2*M_PI);
+            const double roll = std::clamp(error * 1.8 + wiggle + travel.manhattanLength() / 24., -1., 1.);
+            m_bank += (roll - m_bank) * (1 - std::exp(-20*dt));
+            if (!moving && t >= 1 && std::abs(m_angle) < .005 && std::abs(m_bank) < .01) {
+                m_angle = m_bank = 0;
+                rest();
+            }
+            damage();
+            return;
+        }
+        const double goal = std::clamp((travel.x() - .69*travel.y()) / (dt * 210.), -6., 6.);
         const int steps = std::ceil(dt / .005);
         const double step = dt / steps;
         for (int i = 0; i < steps; ++i) {
@@ -210,43 +310,23 @@ private:
             return;
         }
         const int level = qRound(std::clamp(m_lean, -6., 6.));
-        if (m_shake) {
-            showShake(level);
-            return;
-        }
-        if (!level) {
-            releaseArrow(); // Allow the spring to pass through zero and rebound.
-            return;
-        }
-        auto next = pose(level);
-        if (src->shape() == next) {
-            return;
-        }
-        if (src->theme().shape(next).isEmpty()) {
-            next = QByteArrayLiteral("kite-") + QByteArray::number(level + 6);
-            if (src->theme().shape(next).isEmpty()) {
-                reset();
-                return;
-            }
-        }
-        if (src != m_owned || src->shape() != m_pose) {
-            m_owned = src;
-            m_original = src->shape();
-        }
-        m_pose = next;
-        src->setShape(next);
+        showShake(level);
     }
 
-    QPointer<ShapeCursorSource> m_owned;
+    std::unique_ptr<KiteLens> m_lens;
+    QRect m_box;
+    bool m_hidden = false, m_failed = false;
+    double m_opacity = 1;
     QPointer<ImageItem> m_shake;
     QMetaObject::Connection m_pending;
     CursorTheme m_zoomTheme;
-    QByteArray m_original;
-    QByteArray m_pose;
     QPointF m_last;
     QTimer m_timer;
     QElapsedTimer m_elapsed;
-    double m_travel = 0;
+    QTimer m_idle;
+    QElapsedTimer m_motion, m_flash;
+    QPointF m_travel;
+    double m_angle = 0, m_goal = 0, m_bank = 0, m_gleam = -1;
     double m_lean = 0;
     double m_velocity = 0;
 };

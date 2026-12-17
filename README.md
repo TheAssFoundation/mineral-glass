@@ -57,8 +57,11 @@ package includes both components alongside the clock and other widgets.
   button is the Assle™ logo. If you already chose a custom image, use
   **Clear Icon** in the launcher's settings to return to the default.
 
-The cursor tip trails fast movements by up to 9°, springs back and centers
-on press for accurate clicks and drags. KDE's **Shake Cursor** controls
+The arrow points in the direction of travel, banks through turns and
+settles back to its diagonal at rest. Its tip stays on the click point.
+The facets refract a small patch of the desktop, with an occasional glint
+and wiggle while idle. Pressing a button restores the native pointer for
+clicks and drags. KDE's **Shake Cursor** controls
 enlargement and shrinking. The enlarged arrow keeps its material and motion.
 Applications that draw their own pointers control their own motion.
 

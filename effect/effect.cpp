@@ -365,6 +365,16 @@ static QMatrix4x4 colorTransformMatrix(qreal saturation, qreal contrast, qreal b
 BlurEffect::BlurEffect()
 {
     BlurConfig::instance(effects->config());
+    m_sweepTimer.setSingleShot(true);
+    m_sweepTimer.setTimerType(Qt::PreciseTimer);
+    connect(&m_sweepTimer, &QTimer::timeout, this, [this] {
+        const Region damage = m_sweepDamage;
+        m_sweepDamage = Region();
+        if (m_material.shader.sweeping() && effects->animationTimeFactor() > 0) {
+            m_materialClock.advance(m_material.shader);
+            effects->addRepaint(damage);
+        }
+    });
     ensureResources();
 
     // Onscreen pass: SDF + drift + lens + rim, the user-facing surface
@@ -2064,20 +2074,6 @@ void BlurEffect::blur(
     } else {
         renderInfo.pendingBackdrop = renderInfo.pendingBackdrop | skippedBackdrop;
     }
-    if (m_backdropInterval > 0 && !renderInfo.pendingBackdrop.isEmpty() && !blurInfo.backdropScheduled) {
-        // One trailing repaint reads what was skipped, so a backdrop that
-        // stops changing still ends on its final picture.
-        blurInfo.backdropScheduled = true;
-        const qint64 wait = std::clamp<qint64>(m_backdropInterval - renderInfo.captureTimer.elapsed(), 1, m_backdropInterval);
-        QTimer::singleShot(std::chrono::milliseconds(wait), Qt::PreciseTimer, this, [this, w] {
-            const auto found = m_windows.find(w);
-            if (found == m_windows.end()) return;
-            found->second.backdropScheduled = false;
-            for (const auto &[view, render] : found->second.render) {
-                for (const Rect &rect : render.pendingBackdrop.rects()) effects->addRepaint(rect);
-            }
-        });
-    }
 
     // 5. Upload vertex geometry
     // First 6 vertices are the offscreen quad reused by every Kawase pass.
@@ -2293,7 +2289,17 @@ void BlurEffect::blur(
                 if (m_retroTexture) m_retroTexture->setFilter(GL_NEAREST);
             }
         }
-        if (!blurInfo.animationScheduled) {
+        if (material.shader.sweeping()) {
+            // Register only painted glass. No per-window timers or damage
+            // across the opaque centre of a frame-only decoration.
+            m_sweepDamage += wobblySurface ? Region(Rect(backgroundRect)) : blurShape;
+            // A deferred backdrop already has a guaranteed wakeup. An
+            // independent trailing timer here can keep retriggering at
+            // display rate between two much slower sweep deadlines.
+            m_sweepDamage += renderInfo.pendingBackdrop;
+            if (!m_sweepTimer.isActive())
+                m_sweepTimer.start(m_materialClock.remaining(material.shader));
+        } else if (!blurInfo.animationScheduled) {
             blurInfo.animationScheduled = true;
             QTimer::singleShot(std::chrono::milliseconds(m_materialClock.remaining(material.shader)), Qt::PreciseTimer, this, [this, w] {
                 const auto found = m_windows.find(w);
@@ -2302,6 +2308,23 @@ void BlurEffect::blur(
                 effects->addRepaint(w->frameGeometry().toAlignedRect());
             });
         }
+    }
+    const bool sweepRepaint = opticalModel == GlassMaterials::Labradorite
+        && material.shader.sweeping() && m_sweepTimer.isActive();
+    if (m_backdropInterval > 0 && !renderInfo.pendingBackdrop.isEmpty() && !blurInfo.backdropScheduled
+        && !sweepRepaint) {
+        // One trailing repaint reads what was skipped, so a backdrop that
+        // stops changing still ends on its final picture.
+        blurInfo.backdropScheduled = true;
+        const qint64 wait = std::clamp<qint64>(m_backdropInterval - renderInfo.captureTimer.elapsed(), 1, m_backdropInterval);
+        QTimer::singleShot(std::chrono::milliseconds(wait), Qt::PreciseTimer, this, [this, w] {
+            const auto found = m_windows.find(w);
+            if (found == m_windows.end()) return;
+            found->second.backdropScheduled = false;
+            for (const auto &[view, render] : found->second.render) {
+                for (const Rect &rect : render.pendingBackdrop.rects()) effects->addRepaint(rect);
+            }
+        });
     }
     if (opticalModel == GlassMaterials::Retro && !m_retroTexture
         && m_retroArcade.step(0, material.shader.retroGenre, material.shader.retroDensity)) {

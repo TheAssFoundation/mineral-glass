@@ -2,6 +2,31 @@
 
 ## Current build stage
 
+**2026-12-17: Local Labradorite sweep and live Kite test, KWin 6.8.4.**
+
+Branch `test/labradorite-kite-20261217`, based on `8c34794`. No installation
+or publication. `build/kite-test/` holds the three test plugins, `review.html`
+with embedded motion clips and `receipt.json` with binary hashes and timing.
+
+- KWin combines painted glass regions and deferred backdrop work at one
+  sweep deadline. 0.25× and 0.5× use 20 Hz, faster passes use 30 Hz.
+  Both KWin and Qt Quick skip missed ticks without losing the elapsed time.
+  After an 825 ms stall at 0.5× the signed release clock reached 0.7163,
+  this build 0.8697 (continuous target 0.8740). Qt Quick restored 0.7000
+  and stopped after Play sweep was disabled.
+- The arrow rotates around the native tip and banks. A cursor-sized GPU
+  backdrop copy feeds the live lens. Idle motion stops between glints.
+  Captured a four-direction path, settling, displaced moving stripe and
+  idle burst in private virtual KWin. The static scene had 8.2 s without
+  paints before the idle glint. Shake still uses KDE's magnified item.
+- The first test client was opaque. Replaced it with an alpha-buffer
+  client. The timer-only change still produced bursts at display rate;
+  folding pending backdrop damage into the sweep stabilized the prototype
+  at 199 paints in 10 s, compared with 423 for the installed release.
+- Next for a desktop trial: verify long-session hitches with video wallpaper,
+  hardware cursor, drag/Shake Cursor and mixed output scaling. Desktop
+  stalls were not reliably reproducible in the isolated test.
+
 **2026-12-17: LabradoriteGL blue fire and sweep shipped in [mineral-glass 0.4.2-1](https://aur.archlinux.org/packages/mineral-glass).**
 The maintainer signed [v0.4.2](https://github.com/TheAssFoundation/mineral-glass/tree/v0.4.2)
 on `73c05ddf063d6af62080db23fd9a4ed3dde987a6`, the current public `main`.

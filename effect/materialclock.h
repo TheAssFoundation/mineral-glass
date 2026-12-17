@@ -43,14 +43,17 @@ public:
             return false;
         }
         if (now - m_last < shader.interval) return false;
-        const double elapsed = std::min<qint64>(now - m_last, std::max(50, shader.interval * 2)) / 1000.0;
-        m_last = now;
         if (shader.sweeping()) {
-            // One full out-and-back in nine seconds at 1×. Keep this phase
-            // separate from game time and the clocks for eyes and waves.
+            // Keep deadlines on the original grid. Skip missed frames in
+            // one operation, without losing time or simulating a backlog.
+            const auto ticks = (now - m_last) / shader.interval;
+            m_last += ticks * shader.interval;
+            const double elapsed = ticks * shader.interval / 1000.0;
             m_sweepPhase = std::fmod(m_sweepPhase + elapsed * shader.speeds.x() * (2 * M_PI / 9), 2 * M_PI);
             return true;
         }
+        const double elapsed = std::min<qint64>(now - m_last, std::max(50, shader.interval * 2)) / 1000.0;
+        m_last = now;
         m_phases[0] += elapsed * shader.speeds.x();
         m_phases[1] += elapsed * shader.speeds.y();
         m_phases[2] += elapsed * shader.speeds.z();

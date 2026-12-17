@@ -470,7 +470,9 @@ inline ShaderSettings shaderSettings(const QJsonObject &profile)
             const auto lab = profiles.value(QStringLiteral("labradorite")).toObject();
             if (labradoriteParameters[0].read(lab) >= .5f) {
                 result.speeds.setX(labradoriteParameters[1].read(lab));
-                result.interval = qRound(1000.0 / 30);
+                // On slow passes the peak travels only a fraction of a
+                // plate per second. Avoid paying for 30 full draws there.
+                result.interval = result.speeds.x() <= .5f ? 50 : 33;
             }
         } else if (result.model == Jade) {
             const auto values = profiles.value(QStringLiteral("jade")).toObject();

@@ -23,7 +23,11 @@ WallpaperSettings::WallpaperSettings(QObject *parent)
         QStringLiteral("org.mineralgl.Settings"), QStringLiteral("changed"), this, SLOT(reload()));
     m_animation.setTimerType(Qt::PreciseTimer);
     connect(&m_animation, &QTimer::timeout, this, [this] {
-        if (!m_clock.advance(m_shader)) return;
+        const bool advanced = m_clock.advance(m_shader);
+        // Retarget the next deadline after a late delivery. A repeating
+        // timer can stay a millisecond early and miss every other tick.
+        if (m_shader.sweeping()) m_animation.start(m_clock.remaining(m_shader));
+        if (!advanced) return;
         if (m_shader.model == GlassMaterials::Retro) stepArcade();
         Q_EMIT tick();
     });
@@ -43,15 +47,22 @@ void WallpaperSettings::reload()
     const auto profile = GlassMaterials::readUnified(group, GlassMaterials::activePreset(group, presets));
     const auto optics = GlassMaterials::wallpaperOptics(profile, group.readEntry("DynamicTinting", true));
     const auto shader = GlassMaterials::shaderSettings(profile);
+    const bool sweepChanged = m_shader.sweeping() != shader.sweeping()
+        || (shader.sweeping() && m_shader.optics != shader.optics);
     m_clock.configureSweep(m_shader, shader);
     m_shader = shader;
-    if (m_shader.interval > 0) {
+    m_animation.setSingleShot(m_shader.sweeping());
+    if (m_shader.sweeping()) {
+        m_clock.advance(m_shader);
+        m_animation.start(m_clock.remaining(m_shader));
+    } else if (m_shader.interval > 0) {
         m_animation.start(m_shader.interval);
     } else {
         m_animation.stop();
         m_clock.advance(m_shader); // forget the last tick so a resume does not jump
     }
     if (m_shader.model == GlassMaterials::Retro && m_arcade.image().isNull()) stepArcade();
+    if (sweepChanged) Q_EMIT tick();
     if (optics == m_optics) return;
     m_optics = optics;
     Q_EMIT changed();
