@@ -9,6 +9,9 @@ mineralGL/
 ├── licenses/                GPL-2.0 for imported KWin code, AGPL-3.0 for Mineral Glass's own files
 ├── SESSION.md               Development and validation notes
 ├── FILETREE.md              This file
+├── build/0.4.2-1/           Local release output (ignored by Git)
+│   ├── mineral-glass-0.4.2-1-x86_64.pkg.tar.zst  Arch build from the signed tag
+│   └── receipt.json         Source, package, signature, Vulkan and publication checks
 ├── install.sh               Installer and updater (curl one-liner, daily timer off by default, tray shortcut)
 ├── package-mesh.sh          Export this commit and build the Arch test package
 ├── packaging/               PKGBUILD template and widget and cursor checks

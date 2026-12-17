@@ -2,6 +2,29 @@
 
 ## Current build stage
 
+**2026-12-17: LabradoriteGL blue fire and sweep shipped in [mineral-glass 0.4.2-1](https://aur.archlinux.org/packages/mineral-glass).**
+The maintainer signed [v0.4.2](https://github.com/TheAssFoundation/mineral-glass/tree/v0.4.2)
+on `73c05ddf063d6af62080db23fd9a4ed3dde987a6`, the current public `main`.
+No additional changes were staged. The public AUR commit is `486839a`.
+Git and makepkg verified the tag against the pinned certificate, and the
+standalone installer's `--check` recognized the signed update. GitHub's API
+reported `unknown_key`. The empty keyring, wrong pin and unsigned mirror
+checks all rejected untrusted inputs.
+
+- Rebuilt from the public tag. The 465 source files matched preflight.
+  The only binary differences were Qt resource timestamps and GNU build IDs.
+  The existing AutoMoc and deprecated KConfig sync warnings remain.
+- AppStream, 15 glass widgets, Tahoe Launcher, eight cursor sizes, animated
+  cursors and the installed-file checks passed. Upgrading from 0.4.1-1,
+  removing and installing afresh in a private pacman root verified 739 paths
+  with zero changes. The AUR snapshot and fresh clone matched the recipe.
+- In a private Wayland session the extracted Vulkan widget rendered 120
+  distinct frames in 124 samples at 55% mesh depth. At 4× the cycle took
+  2.26 seconds. Disabling Play sweep restored the exact manual image.
+- Local package and receipt: `build/0.4.2-1/`. Next: install with
+  `paru -S aur/mineral-glass`, log out and back in to load the new plugins,
+  then select **LabradoriteGL → Play sweep** in Mineral Glass Settings.
+
 **2026-12-16: Looping LabradoriteGL sweep for the desktop and showcase.**
 The owner approved the blue-fire redesign, pushed to `main` at `9b6ca6e`.
 The new **Play sweep** switch is off by default. A sweep starts at the
