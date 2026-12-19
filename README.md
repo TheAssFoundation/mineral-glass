@@ -320,7 +320,9 @@ To verify it yourself in a Git checkout, run `git verify-tag v0.4.1`.
 ### Window frames on KWin 6.8 Wayland
 
 While the effect is active, normal windows and dialogs lose their KWin drop
-shadow. Window Corners controls the glass and outer frame. Maximized windows
+shadow. Window Corners controls the glass, outer frame and lower pane corners.
+Above 30 pixels, native KDecoration button groups move inward with the arc.
+Very large radii can crop application content. Client-drawn buttons keep their own layout. Maximized windows
 follow the existing rounding preference. Menus and panels keep their own rules.
 The effect cannot fill transparent areas already cut out by an application or
 another decoration. Transformed windows skip the extra decoration clip during

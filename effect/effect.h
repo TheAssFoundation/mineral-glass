@@ -409,10 +409,21 @@ private:
         BorderRadius original;
         BorderRadius applied;
         QPointer<Item> hiddenShadow;
+        QPointer<Item> pane;
+        BorderRadius paneOriginal, paneApplied;
+        void roundPane(Item *surface, double radius);
         QSize cachedSize;
         int cachedRadius = -1;
+        int cachedBottom = -1;
+        struct ControlPosition {
+            QPointer<QObject> group;
+            QPointF original, applied;
+        };
+        QList<ControlPosition> controls;
+        QPointer<QObject> decoration;
+        void positionControls(QObject *owner, double width, double radius);
         Region clip;
-        Region frameClip(const QRect &frame, double scale);
+        Region frameClip(const QRect &frame, double scale, int bottomInset);
         void restore();
     };
     std::unordered_map<EffectWindow*, FrameStyle> m_frameStyles;

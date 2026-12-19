@@ -78,7 +78,7 @@ mineralGL/
 │   │   └── shared-glass.js  WebGL 2 adapter and shader include resolver
 │   └── opalGL/opal.glsl     Opal shader core
 ├── effect/                  KWin effect
-│   ├── effect.{cpp,h}       Backdrop capture, masks, material rendering, animation loop
+│   ├── effect.{cpp,h}       Backdrop capture, pane and frame clipping, button positions, materials and animation
 │   ├── materialmodels.h     Material keys, parameters, presets and uniform packing
 │   ├── materialclock.h      Animation phases, Labradorite sweep, lightning and eye poses
 │   ├── componentmaterials.h Shared profile, migration and surface classification

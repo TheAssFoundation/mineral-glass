@@ -72,6 +72,8 @@
 #include <KSharedConfig>
 
 #include <KDecoration3/Decoration>
+#include <KDecoration3/DecorationButtonGroup>
+#include <QSignalBlocker>
 
 Q_LOGGING_CATEGORY(KWIN_BLUR, "kwin_effect_liquidglass", QtWarningMsg)
 
@@ -567,27 +569,87 @@ BlurEffect::BlurEffect()
 #if ACRYLIC_GLASS_KWIN_6_8
 // KWin 6.8 rounds surface textures, but draws the decoration atlas separately.
 // Cache a device-pixel silhouette and translate it on moves without rebuilding.
-Region BlurEffect::FrameStyle::frameClip(const QRect &frame, double scale)
+Region BlurEffect::FrameStyle::frameClip(const QRect &frame, double scale, int bottomInset)
 {
     const int radius = std::min({qRound(applied.topLeft() * scale), frame.width()/2, frame.height()/2});
-    if (cachedSize != frame.size() || cachedRadius != radius) {
+    // Server-side decorations may extend past the visible client on three sides.
+    // A frame-only arc spends its widest part in the bottom border.
+    const int bottom = radius ? std::min({radius + std::max(0, bottomInset), frame.width()/2, frame.height()-radius}) : 0;
+    if (cachedSize != frame.size() || cachedRadius != radius || cachedBottom != bottom) {
         cachedSize = frame.size();
         cachedRadius = radius;
+        cachedBottom = bottom;
         const int width = frame.width(), height = frame.height();
-        QRegion rows(0, radius, width, height - 2 * radius);
-        for (int y = 0; y < radius; ++y) {
-            const double dy = radius - y - .5;
-            const int inset = qRound(radius - std::sqrt(double(radius) * radius - dy * dy));
-            rows += QRect(inset, y, width - 2 * inset, 1);
-            rows += QRect(inset, height - y - 1, width - 2 * inset, 1);
-        }
+        QRegion rows(0, radius, width, height - radius - bottom);
+        const auto arc = [&](int r, bool lower) {
+            for (int y = 0; y < r; ++y) {
+                const double dy = r - y - .5;
+                const int inset = qRound(r - std::sqrt(double(r) * r - dy * dy));
+                rows += QRect(inset, lower ? height-y-1 : y, width - 2*inset, 1);
+            }
+        };
+        arc(radius, false);
+        arc(bottom, true);
         clip = Region(rows);
     }
     return clip.translated(frame.topLeft());
 }
 
+void BlurEffect::FrameStyle::positionControls(QObject *owner, double width, double radius)
+{
+    using Group = KDecoration3::DecorationButtonGroup;
+    if (owner != decoration || !owner || radius <= 30) {
+        for (const auto &entry : std::as_const(controls)) {
+            if (auto *g = qobject_cast<Group *>(entry.group.data()); g && g->pos() == entry.applied)
+                g->setPos(entry.original);
+        }
+        controls.clear();
+        decoration = nullptr;
+        if (!owner || radius <= 30) return;
+    }
+    if (!decoration) {
+        decoration = owner;
+        for (auto *g : owner->findChildren<Group *>())
+            controls.append(ControlPosition{g, g->pos(), g->pos()});
+    }
+    for (auto &entry : controls) {
+        auto *g = qobject_cast<Group *>(entry.group.data());
+        if (!g || g->geometry().isEmpty()) continue;
+        if (g->pos() != entry.applied) entry.original = g->pos();
+        const QRectF box(entry.original, g->geometry().size());
+        const double y = std::clamp(box.top(), 0., 30.);
+        const auto inset = [y](double r) { return r - std::sqrt(y * (2*r-y)); };
+        const double shift = std::min(inset(radius)-inset(30), std::max(0., width/2-box.width()));
+        entry.applied = entry.original + QPointF(box.center().x() < width/2 ? shift : -shift, 0);
+        if (g->pos() != entry.applied) {
+            // Aurorae queues positionButtons on geometryChanged. Avoid scheduling
+            // a reset after painting, which would leave the old hit targets active.
+            const QSignalBlocker suppressRelayout(g);
+            g->setPos(entry.applied);
+            if (auto *dec = qobject_cast<KDecoration3::Decoration *>(owner)) dec->update();
+        }
+    }
+}
+
+void BlurEffect::FrameStyle::roundPane(Item *surface, double radius)
+{
+    if (pane != surface) {
+        if (pane && pane->borderRadius() == paneApplied) pane->setBorderRadius(paneOriginal);
+        pane = surface;
+        if (pane) paneOriginal = pane->borderRadius();
+    } else if (pane && pane->borderRadius() != paneApplied) {
+        paneOriginal = pane->borderRadius();
+    }
+    if (!pane) return;
+    const double r = std::min({radius, pane->size().width()/2., pane->size().height()/2.});
+    paneApplied = BorderRadius(paneOriginal.topLeft(), paneOriginal.topRight(), r, r);
+    if (pane->borderRadius() != paneApplied) pane->setBorderRadius(paneApplied);
+}
+
 void BlurEffect::FrameStyle::restore()
 {
+    roundPane(nullptr, 0);
+    positionControls(nullptr, 0, 0);
     if (container && container->borderRadius() == applied)
         container->setBorderRadius(original);
     if (hiddenShadow)
@@ -618,6 +680,8 @@ void BlurEffect::styleFrame(EffectWindow *w)
         && (w->isFullScreen() || effects->clientArea(MaximizeArea, w).toRect() == frame.toRect());
     const qreal radius = square ? 0 : std::clamp<qreal>(BlurConfig::windowCornerRadius(), 0,
         std::max<qreal>(0, std::min(frame.width(), frame.height()) / 2));
+    style.positionControls(w->decoration(), frame.width(), radius);
+    style.roundPane(w->decoration() && radius > 0 ? item->surfaceItem() : nullptr, radius);
     style.applied = BorderRadius(radius);
     if (container->borderRadius() != style.applied) container->setBorderRadius(style.applied);
     if (auto *shadow = item->shadowItem(); shadow && shadow->explicitVisible()) {
@@ -1729,19 +1793,23 @@ AcrylicGlassDrawWindowResult BlurEffect::drawWindow(
     const RenderTarget& renderTarget, const RenderViewport& viewport, EffectWindow* w, int mask, const Region& deviceRegion, WindowPaintData& data)
 {
     readOpeningBackdrops(renderTarget, viewport, w);
-    blur(renderTarget, viewport, w, mask, deviceRegion, data);
-    readInkPixels(renderTarget, viewport, w, deviceRegion);
+    Region paint = deviceRegion;
 
 #if ACRYLIC_GLASS_KWIN_6_8
     if (auto it = m_frameStyles.find(w); it != m_frameStyles.end()
         && !(mask & PAINT_WINDOW_TRANSFORMED) && !wobblyShapes.contains(w)) {
         const auto frame = agSnapToPixelGrid(viewport.mapToDeviceCoordinates(w->frameGeometry()));
         if (!frame.isEmpty()) {
-            const auto clipped = deviceRegion & it->second.frameClip(frame, viewport.scale());
-            return effects->drawWindow(renderTarget, viewport, w, mask, clipped, data);
+            const auto client = agSnapToPixelGrid(viewport.mapToDeviceCoordinates(w->clientGeometry()));
+            const int inset = w->decoration() ? frame.bottom() - client.bottom() : 0;
+            paint = deviceRegion & it->second.frameClip(frame, viewport.scale(), inset);
         }
     }
-    return effects->drawWindow(renderTarget, viewport, w, mask, deviceRegion, data);
+#endif
+    blur(renderTarget, viewport, w, mask, paint, data);
+    readInkPixels(renderTarget, viewport, w, paint);
+#if ACRYLIC_GLASS_KWIN_6_8
+    return effects->drawWindow(renderTarget, viewport, w, mask, paint, data);
 #else
     effects->drawWindow(renderTarget, viewport, w, mask, deviceRegion, data);
 #endif
