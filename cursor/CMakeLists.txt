@@ -42,3 +42,9 @@ install(FILES bake.py shapes.py material.py Texture.qml sync.py
     DESTINATION "${KDE_INSTALL_DATADIR}/mineral-glass/kite" COMPONENT KiteSync)
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/mineral-kite.service"
     DESTINATION "${KDE_INSTALL_DATADIR}/systemd/user" COMPONENT KiteSync)
+
+if(BUILD_TESTING)
+    add_executable(kite-motion-test motion_test.cpp)
+    target_link_libraries(kite-motion-test PRIVATE Qt6::Core)
+    add_test(NAME kite-motion COMMAND kite-motion-test)
+endif()

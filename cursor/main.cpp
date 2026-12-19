@@ -10,6 +10,8 @@
 #include "lens.h"
 #include "motion.h"
 #include <QRandomGenerator>
+#include <KConfig>
+#include <KConfigGroup>
 
 #include <QDBusConnection>
 #include <QElapsedTimer>
@@ -30,6 +32,7 @@ class MineralKiteEffect final : public Effect
 public:
     MineralKiteEffect()
     {
+        readRotation();
         auto *cursors = Cursors::self();
         auto *mouse = cursors->mouse();
         m_last = mouse->pos();
@@ -65,7 +68,6 @@ public:
             reset();
             updateShake();
         });
-        connect(input(), &InputRedirection::pointerButtonStateChanged, this, &MineralKiteEffect::reset);
         // Item::childAdded is emitted from the base constructor. Wait until
         // the item is complete, but replace the cached image before it paints.
         connect(effects->scene()->overlayItem(), &Item::childAdded, this, [this, mouse] {
@@ -90,7 +92,7 @@ public:
         connect(mouse, &Cursor::posChanged, this, [this, mouse](const QPointF &pos) {
             const QPointF delta = pos - m_last;
             m_last = pos;
-            if (mouse->themeName() != QStringLiteral("MineralKiteMesh") || input()->pointer()->buttons()) {
+            if (mouse->themeName() != QStringLiteral("MineralKiteMesh")) {
                 return;
             }
             if (!m_timer.isActive()) {
@@ -120,6 +122,12 @@ public:
             effects->makeOpenGLContextCurrent();
             m_lens.reset();
         }
+    }
+
+    void reconfigure(ReconfigureFlags) override
+    {
+        readRotation();
+        reset();
     }
 
     bool isActive() const override
@@ -258,7 +266,7 @@ private:
     void damage()
     {
         auto *src = arrow();
-        if (!src || m_failed || input()->pointer()->buttons() || !effects->isOpenGLCompositing()
+        if (!src || m_failed || !effects->isOpenGLCompositing()
             || src->size().isEmpty() || effects->animationTimeFactor() <= 0) {
             releaseArrow();
             return;
@@ -277,12 +285,19 @@ private:
         if (!m_box.isEmpty()) m_idle.start(QRandomGenerator::global()->bounded(5200, 10200));
     }
 
+    bool m_rotate = false;
+    void readRotation()
+    {
+        KConfig config(QStringLiteral("kwinrc"), KConfig::SimpleConfig);
+        m_rotate = config.group(QStringLiteral("Effect-liquidglass")).readEntry("KiteRotation", false);
+    }
+
     void reset()
     {
         m_idle.stop();
         m_motion.invalidate();
         m_flash.invalidate();
-        m_pose = {};
+        m_pose.settle(m_rotate);
         m_travel = {};
         releaseArrow();
         damage();
@@ -299,7 +314,7 @@ private:
         const auto travel = m_travel;
         m_travel = {};
         if (m_pose.advance(travel, elapsed, m_motion.isValid() ? m_motion.elapsed() : 0,
-                           m_flash.isValid() ? m_flash.elapsed() : -1)) rest();
+                           m_flash.isValid() ? m_flash.elapsed() : -1, m_rotate)) rest();
         damage();
     }
 

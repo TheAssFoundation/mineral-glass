@@ -57,15 +57,19 @@ package includes both components alongside the clock and other widgets.
   button is the Assle™ logo. If you already chose a custom image, use
   **Clear Icon** in the launcher's settings to return to the default.
 
-The arrow points in the direction of travel, banks through turns and
-returns to its diagonal at a constant rate over one second after a brief
-pause. Moving again interrupts the return. Its tip stays on the click point.
-The facets refract a small patch of the desktop, with an occasional glint
-and wiggle while idle. Pressing a button restores the native pointer for
-clicks and drags. KDE's **Shake Cursor** controls
-enlargement and shrinking. Both sizes use the same tip, turning angle,
-bank, one-second return and live refraction throughout the size change.
+The arrow keeps its original orientation by default. The facets still rock,
+refract the desktop and glint while idle. In **Mineral Glass Settings → Mouse**,
+enable **Rotate Mineral Kite with pointer movement** for directional steering.
+The pointer holds its last heading when stopped, including through idle glints.
+KDE Shake Cursor uses the same orientation and click point at both sizes.
 Applications that draw their own pointers control their own motion.
+
+![Mouse settings with rotation unchecked](docs/kite-mouse.png)
+
+![Two fixed and two directional frames taken after rightward motion](docs/kite-hold.png)
+
+The first pair shows rotation off. The second shows rotation on. Each pair
+shows the same cursor immediately after settling and 1.6 seconds later.
 
 The optional user service samples the same `LiquidGlass` shader as the
 widgets, using Qt Quick Vulkan on a fixed backdrop. It takes one frame per

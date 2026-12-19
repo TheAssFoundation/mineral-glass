@@ -114,6 +114,16 @@ LiquidGlassEffectConfig::LiquidGlassEffectConfig(QObject* parent, const KPluginM
         // Only compatibility settings bind to the old KConfig skeleton.
         control->setObjectName(QStringLiteral("glass_") + key);
     }
+    auto *mouse = new QWidget(ui.settingsTabs);
+    auto *mouseLayout = new QVBoxLayout(mouse);
+    auto *rotation = new QCheckBox(i18n("Rotate Mineral Kite with pointer movement"), mouse);
+    rotation->setObjectName(QStringLiteral("kcfg_KiteRotation"));
+    mouseLayout->addWidget(rotation);
+    auto *hint = new QLabel(i18n("Off keeps the arrow fixed while its facets rock. On keeps the last heading when movement stops. Requires Mineral Kite Tilt and the MineralKiteMesh cursor theme."), mouse);
+    hint->setWordWrap(true);
+    mouseLayout->addWidget(hint);
+    mouseLayout->addStretch();
+    ui.settingsTabs->addTab(mouse, i18n("Mouse"));
     BlurConfig::instance("kwinrc");
     addConfig(BlurConfig::self(), widget());
     for (auto it = m_controls.begin(); it != m_controls.end(); ++it) {
@@ -985,7 +995,7 @@ void LiquidGlassEffectConfig::save()
     OrgKdeKwinEffectsInterface interface(QStringLiteral("org.kde.KWin"), QStringLiteral("/Effects"), QDBusConnection::sessionBus());
 
     // An XWayland settings window still controls the Wayland compositor.
-    for (const QString &effect : {QStringLiteral("liquidglass"), QStringLiteral("liquidglass_x11")}) {
+    for (const QString &effect : {QStringLiteral("liquidglass"), QStringLiteral("liquidglass_x11"), QStringLiteral("mineralkite")}) {
         auto loaded = interface.isEffectLoaded(effect);
         loaded.waitForFinished();
         if (!loaded.isError() && loaded.value()) interface.reconfigureEffect(effect);

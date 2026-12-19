@@ -2,6 +2,8 @@
 
 ```text
 mineralGL/
+├── docs/kite-mouse.png       Mouse tab with rotation disabled
+├── docs/kite-hold.png        Private KWin settling and holding comparison
 ├── decoration/metadata.json     Optional KWin decoration identity
 ├── decoration/contents/ui/main.qml  Native controls and centered title
 ├── docs/frame-comparison.png    Private KWin shadow and rounding comparison
@@ -35,9 +37,10 @@ mineralGL/
 ├── packaging/               PKGBUILD template and widget and cursor checks
 ├── cursor/                  MineralCursorGL (MineralKiteMesh on disk)
 │   ├── CMakeLists.txt       Build cursors; separately install KiteEffect and KiteSync
-│   ├── main.cpp             KWin direction, bank, idle motion, button reset and Shake Cursor
+│   ├── main.cpp             KWin direction, bank, idle glint, heading retention and Shake Cursor
 │   ├── lens.h               Cursor-sized GPU backdrop copy, rotated gem, refraction and glint
-│   ├── motion.h             Short-arc steering, bank smoothing and timed one-second return
+│   ├── motion.h             Optional steering, facet rocking and stable heading
+│   ├── motion_test.cpp      Direction, stop, reset and idle checks for both modes
 │   ├── metadata.json        Mineral Kite Tilt desktop effect metadata
 │   ├── bake.py              Bottom-pivot projection, EGL mesh shading and multisize Xcursor encoder
 │   ├── shapes.py            Rock and legacy poses, gem solids, frame sequences, click points and aliases

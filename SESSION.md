@@ -2,6 +2,8 @@
 
 ## Current build stage
 
+**2026-12-19 — 0.4.5 Mineral Kite.** Removed automatic angle return. Fixed orientation by default, optional steering holds the last heading. Facet banking and idle glints remain. KCM Mouse tab loaded offscreen, default unchecked and both settings saved and reloaded. AppStream and 24-direction motion checks passed, as did 71 cursor checks. Virtual KWin initially hid its test pointer. After showing it in the private test compositor, images taken 1.6 seconds apart after rightward movement were byte-identical within each mode. No test driver ships. Next verify signed package. Physical mouse feel, drag behavior in specific apps and performance remain for live review.
+
 **2026-12-19 — 0.4.4 frame and spectral controls.** Based on public d2bccda, separate from the diverged local main. KWin 6.8 window containers and shadows now follow the effect. Initial private preview left square decoration corners. Added cached device-region clipping for static frames. Virtual KWin loaded the staged plugin, 12 and 32 px settings produced different contours, Breeze shadow bounds shrank from 1248×886 to 1136×774 and returned on unload. Optional Mineral Glass Centered rendered the title centered with right controls. Captured static LabradoriteGL offsets 0, 0.50, 0.85 and 1. AppStream and cursor checks passed. Next verify signed release and AUR. No host changes, animation performance, fractional scaling and other decorations remain unqualified.
 
 **2026-12-17: 0.4.3 preflight passed; waiting for maintainer signature.**
