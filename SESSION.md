@@ -421,3 +421,5 @@ mirrors `shaderSettings()` in `demo/mineralGL/shared-materials.js`.
 (GLSL ES rejects them); same result in KWin and Qt, needs a rebuild to ship.
 Checked in headless Chrome (SwiftShader): shader compiles, all 44 shared tiles
 and the cut field render, no console errors. Not checked on a real GPU.
+
+2026-12-19 — Release 0.4.6. Staged rebuild passed. Verify signed AUR build and click target in virtual KWin before publishing the recipe.

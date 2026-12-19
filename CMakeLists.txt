@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16.0)
 
-project(mineralGL VERSION 0.4.5 LANGUAGES C CXX)
+project(mineralGL VERSION 0.4.6 LANGUAGES C CXX)
 
 set(KF_MIN_VERSION "5.240.0")
 set(QT_MIN_VERSION "6.6.0")
