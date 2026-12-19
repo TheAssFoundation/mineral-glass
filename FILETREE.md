@@ -2,6 +2,10 @@
 
 ```text
 mineralGL/
+├── decoration/metadata.json     Optional KWin decoration identity
+├── decoration/contents/ui/main.qml  Native controls and centered title
+├── docs/frame-comparison.png    Private KWin shadow and rounding comparison
+├── docs/labradorite-offset.png  Four desktop spectral offsets at one angle
 ├── README.md                Materials, install and update, credits, contributing
 ├── NOTICE.md                Upstream sources and revisions
 ├── KEYS.asc                 Public OpenPGP certificate for signed release tags

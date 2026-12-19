@@ -308,8 +308,27 @@ To verify it yourself in a Git checkout, run `git verify-tag v0.4.1`.
 - **Color & tint** tab: gradient, tone, grain.
 - **Material detail** tab: the controls of the selected material, and presets
   for SlimeGL, RiptideGL and RetroGL. With LabradoriteGL selected, set
-  **Play sweep** (off by default) and **Sweep speed** here.
+  **Play sweep** (off by default), **Sweep speed** and **Spectral offset** here.
+  The same angular sweep runs through blue (0), green (0.50), orange (0.85)
+  and red (1) variants. Offset changes the color ramp without changing timing.
 - **Apply** updates KWin surfaces and every desktop widget.
+
+### Window frames on KWin 6.8 Wayland
+
+While the effect is active, normal windows and dialogs lose their KWin drop
+shadow. Window Corners controls the glass and outer frame. Maximized windows
+follow the existing rounding preference. Menus and panels keep their own rules.
+The effect cannot fill transparent areas already cut out by an application or
+another decoration. Transformed windows skip the extra decoration clip during
+animations. Unload the effect to restore KWin's own frame styling.
+
+For a title centered across the full window, choose **Mineral Glass Centered**
+in System Settings → Window Decorations. It reserves the larger button group’s
+width on both sides. Installing the package leaves your decoration selection alone.
+
+![KWin shadow with the effect unloaded and the same window with Mineral Glass active](docs/frame-comparison.png)
+
+![LabradoriteGL blue, green, orange and red at a fixed angle](docs/labradorite-offset.png)
 
 KWin can only style surfaces that are translucent. An application with an
 opaque background keeps its own look. The install does not select a global

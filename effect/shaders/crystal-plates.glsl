@@ -32,7 +32,7 @@ GeoCell geoCells(vec2 p, float jitter) {
 
 // Labradorite: the graphite matrix and cleavage planes stay put. Only the
 // light returned by each stack of feldspar lamellae changes with the view.
-vec3 labradoriteFlash(vec2 local, float pixelWidth, float seed, float view,
+vec3 labradoriteFlash(vec2 local, float pixelWidth, float seed, float view, float spectralOffset,
                       out vec3 body, out float fill) {
   vec2 p = mat2(.857, .515, -.515, .857) * local + vec2(107., 127.) * seed;
   float cloud = mineralFbm(p / 92. + 4.6);
@@ -101,7 +101,14 @@ vec3 labradoriteFlash(vec2 local, float pixelWidth, float seed, float view,
   vec3 blue = mix(vec3(.030,.060,.59), vec3(.014,.27,1.18), smoothstep(.21, .48, hue));
   blue = mix(blue, vec3(.042,.56,.74), smoothstep(.45, .76, hue));
   float gold = smoothstep(.77, .86, .34 * tint + .41 * twin + .25 * density + .16 * streak + .21 * angle);
-  vec3 fire = mix(blue, vec3(.76,.36,.060), gold);
+  // One shared, piecewise spectral ramp. Move only the colour lookup,
+  // leaving the angular envelope, striae and original blue endpoint intact.
+  float phase = clamp(spectralOffset + .32 * (hue - .5) * spectralOffset, 0., 1.);
+  vec3 fire = mix(blue, vec3(.014,.79,.59), smoothstep(0., .30, phase));
+  fire = mix(fire, vec3(.11,.85,.13), smoothstep(.30, .52, phase));
+  fire = mix(fire, vec3(1.08,.58,.028), smoothstep(.52, .76, phase));
+  fire = mix(fire, vec3(1.28,.055,.012), smoothstep(.76, 1., phase));
+  fire = mix(fire, vec3(.76,.36,.060), gold);
   float fleck = smoothstep(.70, .92, chips + .73 * grain + .36 * streak);
   float glint = lip * (.13 + flash) + .41 * fleck
     + .21 * (1. - smoothstep(0., .84 + aa, abs(split - 1.))) * lengthMask;

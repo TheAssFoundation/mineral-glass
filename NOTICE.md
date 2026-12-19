@@ -1,5 +1,7 @@
 # Mineral Glass for KDE: upstream credits
 
+- Mineral Glass Centered uses KDE Aurorae’s QML decoration components and follows the Plastik button grouping by Martin Gräßlin (2012, GPL-2.0-or-later). See `licenses/GPL-2.0.txt`.
+
 - The KWin effect and settings are derived from KDE's Blur effect, kwin-effects-forceblur, kwin-effects-glass and [macos-tahoe-liquid-kde](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde), including the local Glassworks prototype at `02084dde`. The original KDE and contributor copyright headers and shader notices are retained.
 - The desktop applets are derived from [liquidglass-kde-widgets](https://github.com/jaxparrow07/liquidglass-kde-widgets) by Jack Faith (jaxparrow07), revision `0d1b9fe34ca3d21fc6f31b599990490d637ce8f8`. The Photos applet incorporates work by RoxasYTB, revision `0cf99d0da0c099f4aae21cefd0234bf76f51bbd5`. Credits remain in the applet metadata.
 - [Tahoe Launcher](https://github.com/EliverLara/TahoeLauncher/tree/cd16bce908083318066b4463a15cf6a17ee316cb) by EliverLara, revision `cd16bce908083318066b4463a15cf6a17ee316cb`, is included in `widgets/applets/TahoeLauncher`. The original author metadata, copyright headers, GPL-2.0 license and the Feather (MIT) and Lucide (ISC) notices are retained. The only customization is the default icon, the Assle™ logo by TheAssFoundation.

@@ -1,0 +1,10 @@
+{
+    "KPackageStructure": "KWin/Decoration",
+    "KPlugin": {
+        "Id": "org.mineralglass.centered",
+        "Name": "Mineral Glass Centered",
+        "Description": "Shadowless title bar with balanced button margins",
+        "Version": "0.4.4",
+        "License": "GPL-2.0-or-later"
+    }
+}

@@ -596,7 +596,7 @@ vec3 shadeMineral(vec2 local, float edgeDistance, vec2 normal, float pixelWidth,
       break;
     }
     case LABRADORITE: {
-      internal = labradoriteFlash(local, pixelWidth, seed, viewAngle + .41 * normal.x * edge, body, fill);
+      internal = labradoriteFlash(local, pixelWidth, seed, viewAngle + .41 * normal.x * edge, detail.a.w, body, fill);
       break;
     }
     case OBSIDIAN: {

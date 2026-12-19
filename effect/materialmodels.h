@@ -74,6 +74,7 @@ inline constexpr std::array mineralParameters{
 inline constexpr std::array labradoriteParameters{
     Parameter{"sweep", 0, 0, 1, 1},
     Parameter{"speed", 1, .25, 4, .25},
+    Parameter{"spectralOffset", 0, 0, 1, .01},
 };
 inline constexpr std::array amberParameters{
     Parameter{"inclusionDensity", 1, 0, 2, 0.05},
@@ -468,6 +469,7 @@ inline ShaderSettings shaderSettings(const QJsonObject &profile)
         result.detail = {a[0].read(amber), a[1].read(amber), a[2].read(amber), 0};
         if (result.model == Labradorite) {
             const auto lab = profiles.value(QStringLiteral("labradorite")).toObject();
+            result.detail.setW(labradoriteParameters[2].read(lab));
             if (labradoriteParameters[0].read(lab) >= .5f) {
                 result.speeds.setX(labradoriteParameters[1].read(lab));
                 // On slow passes the peak travels only a fraction of a

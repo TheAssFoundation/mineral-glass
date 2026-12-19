@@ -381,7 +381,9 @@ void LiquidGlassEffectConfig::setupShaderControls(QVBoxLayout *layout, QWidget *
         setNeedsSave(true);
     });
     auto *labradorite = addParameters(QStringLiteral("labradorite"), GlassMaterials::labradoriteParameters,
-        {i18n("Play sweep"), i18n("Sweep speed")});
+        {i18n("Play sweep"), i18n("Sweep speed"), i18n("Spectral offset (blue → green → red)")});
+    m_shaderFields.value(QStringLiteral("labradorite")).value(QStringLiteral("spectralOffset"))->setToolTip(
+        i18n("0 keeps the original blue flash. Try 0.50 for green, 0.85 for orange or 1 for red. The sweep timing stays the same."));
     auto *sweepSpeed = m_shaderFields.value(QStringLiteral("labradorite")).value(QStringLiteral("speed"));
     sweepSpeed->setSuffix(QStringLiteral("×"));
     sweepSpeed->setToolTip(i18n("At 1× the view angle sweeps back and forth every nine seconds. Turn off Play sweep to return to the selected angle."));

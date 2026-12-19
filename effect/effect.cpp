@@ -23,6 +23,9 @@
 #include "scene/scene.h"
 #include "scene/surfaceitem.h"
 #include "scene/windowitem.h"
+#if ACRYLIC_GLASS_KWIN_6_8
+#include "scene/shadowitem.h"
+#endif
 #if defined(GLASS_WAYLAND)
 #include "core/graphicsbuffer.h"
 #endif
@@ -561,8 +564,74 @@ BlurEffect::BlurEffect()
 /// BlurManagerInterface immediately would race the surface teardown; the
 /// 1 s settle window matches the upstream blur effect. On 6.7 the
 /// capability flag is just dropped from the shared manager.
+#if ACRYLIC_GLASS_KWIN_6_8
+// KWin 6.8 rounds surface textures, but draws the decoration atlas separately.
+// Cache a device-pixel silhouette and translate it on moves without rebuilding.
+Region BlurEffect::FrameStyle::frameClip(const QRect &frame, double scale)
+{
+    const int radius = std::min({qRound(applied.topLeft() * scale), frame.width()/2, frame.height()/2});
+    if (cachedSize != frame.size() || cachedRadius != radius) {
+        cachedSize = frame.size();
+        cachedRadius = radius;
+        const int width = frame.width(), height = frame.height();
+        QRegion rows(0, radius, width, height - 2 * radius);
+        for (int y = 0; y < radius; ++y) {
+            const double dy = radius - y - .5;
+            const int inset = qRound(radius - std::sqrt(double(radius) * radius - dy * dy));
+            rows += QRect(inset, y, width - 2 * inset, 1);
+            rows += QRect(inset, height - y - 1, width - 2 * inset, 1);
+        }
+        clip = Region(rows);
+    }
+    return clip.translated(frame.topLeft());
+}
+
+void BlurEffect::FrameStyle::restore()
+{
+    if (container && container->borderRadius() == applied)
+        container->setBorderRadius(original);
+    if (hiddenShadow)
+        hiddenShadow->setVisible(true);
+}
+
+void BlurEffect::styleFrame(EffectWindow *w)
+{
+    if (w->isDeleted() || !w->windowItem()) return;
+    if ((!w->isNormalWindow() && !w->isDialog()) || w->isPopupWindow()) {
+        if (auto node = m_frameStyles.extract(w); !node.empty()) node.mapped().restore();
+        return;
+    }
+    auto *item = w->windowItem();
+    auto *container = item->windowContainer();
+    if (!container) return;
+    auto &style = m_frameStyles[w];
+    if (style.container != container) {
+        style.restore();
+        style = {};
+        style.container = container;
+        style.original = container->borderRadius();
+    } else if (container->borderRadius() != style.applied) {
+        style.original = container->borderRadius();
+    }
+    const auto frame = w->frameGeometry();
+    const bool square = !BlurConfig::roundCornersOfMaximizedWindows()
+        && (w->isFullScreen() || effects->clientArea(MaximizeArea, w).toRect() == frame.toRect());
+    const qreal radius = square ? 0 : std::clamp<qreal>(BlurConfig::windowCornerRadius(), 0,
+        std::max<qreal>(0, std::min(frame.width(), frame.height()) / 2));
+    style.applied = BorderRadius(radius);
+    if (container->borderRadius() != style.applied) container->setBorderRadius(style.applied);
+    if (auto *shadow = item->shadowItem(); shadow && shadow->explicitVisible()) {
+        style.hiddenShadow = shadow;
+        shadow->setVisible(false);
+    }
+}
+#endif
+
 BlurEffect::~BlurEffect()
 {
+#if ACRYLIC_GLASS_KWIN_6_8
+    for (auto &entry : m_frameStyles) entry.second.restore();
+#endif
     // Shader failure returns before this instance announces blur support.
     // It must not revoke another effect's capability during recovery.
     if (!m_valid) {
@@ -1021,6 +1090,9 @@ void BlurEffect::slotWindowAdded(EffectWindow* w)
 /// of the signals were never wired in the first place.
 void BlurEffect::slotWindowDeleted(EffectWindow* w)
 {
+#if ACRYLIC_GLASS_KWIN_6_8
+    m_frameStyles.erase(w);
+#endif
     if (auto it = m_windows.find(w); it != m_windows.end()) {
         effects->makeOpenGLContextCurrent();
         m_windows.erase(it);
@@ -1313,6 +1385,9 @@ void BlurEffect::prePaintWindow(RenderView* view, EffectWindow* w, WindowPrePain
 {
 #if defined(GLASS_X11)
     m_currentView = w->screen();
+#endif
+#if ACRYLIC_GLASS_KWIN_6_8
+    if (m_valid) styleFrame(w);
 #endif
     // The Plasma shell role may arrive after the first blur region. KWin
     // exposes no window-type change signal; discard an earlier implicit
@@ -1658,6 +1733,14 @@ AcrylicGlassDrawWindowResult BlurEffect::drawWindow(
     readInkPixels(renderTarget, viewport, w, deviceRegion);
 
 #if ACRYLIC_GLASS_KWIN_6_8
+    if (auto it = m_frameStyles.find(w); it != m_frameStyles.end()
+        && !(mask & PAINT_WINDOW_TRANSFORMED) && !wobblyShapes.contains(w)) {
+        const auto frame = agSnapToPixelGrid(viewport.mapToDeviceCoordinates(w->frameGeometry()));
+        if (!frame.isEmpty()) {
+            const auto clipped = deviceRegion & it->second.frameClip(frame, viewport.scale());
+            return effects->drawWindow(renderTarget, viewport, w, mask, clipped, data);
+        }
+    }
     return effects->drawWindow(renderTarget, viewport, w, mask, deviceRegion, data);
 #else
     effects->drawWindow(renderTarget, viewport, w, mask, deviceRegion, data);
@@ -2371,6 +2454,10 @@ void BlurEffect::blur(
         }
     }
 
+#if ACRYLIC_GLASS_KWIN_6_8
+    if (const auto it = m_frameStyles.find(w); it != m_frameStyles.end())
+        cornerRadius = it->second.applied;
+#endif
     QRectF surfaceRect = w->frameGeometry();
     if (blurInfo.clientShapes.size() == 1) {
         const auto &shape = blurInfo.clientShapes.front();

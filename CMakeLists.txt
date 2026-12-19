@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16.0)
 
-project(mineralGL VERSION 0.4.3 LANGUAGES C CXX)
+project(mineralGL VERSION 0.4.4 LANGUAGES C CXX)
 
 set(KF_MIN_VERSION "5.240.0")
 set(QT_MIN_VERSION "6.6.0")
@@ -156,6 +156,7 @@ else()
 endif()
 
 add_subdirectory(effect)
+install(DIRECTORY decoration/ DESTINATION "${KDE_INSTALL_DATADIR}/kwin/decorations/org.mineralglass.centered")
 add_subdirectory(widgets)
 if(MINERALGL_MESH_CURSOR)
     if(NOT GLASS_KWIN_68_WAYLAND)

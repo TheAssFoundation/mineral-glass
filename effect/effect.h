@@ -27,6 +27,7 @@
 #endif
 
 #include <QList>
+#include <QPointer>
 #include <QElapsedTimer>
 #include <QTimer>
 #include <QColor>
@@ -402,6 +403,21 @@ private:
     /// effect inert (drawWindow falls through to the default opaque
     /// path).
     bool m_valid = false;
+#if ACRYLIC_GLASS_KWIN_6_8
+    struct FrameStyle {
+        QPointer<Item> container;
+        BorderRadius original;
+        BorderRadius applied;
+        QPointer<Item> hiddenShadow;
+        QSize cachedSize;
+        int cachedRadius = -1;
+        Region clip;
+        Region frameClip(const QRect &frame, double scale);
+        void restore();
+    };
+    std::unordered_map<EffectWindow*, FrameStyle> m_frameStyles;
+    void styleFrame(EffectWindow *w);
+#endif
 
 #if KWIN_BUILD_X11
     /// Interned atom for ``_KDE_NET_WM_BLUR_BEHIND_REGION``. Cached

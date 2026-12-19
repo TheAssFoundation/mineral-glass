@@ -2,6 +2,8 @@
 
 ## Current build stage
 
+**2026-12-19 — 0.4.4 frame and spectral controls.** Based on public d2bccda, separate from the diverged local main. KWin 6.8 window containers and shadows now follow the effect. Initial private preview left square decoration corners. Added cached device-region clipping for static frames. Virtual KWin loaded the staged plugin, 12 and 32 px settings produced different contours, Breeze shadow bounds shrank from 1248×886 to 1136×774 and returned on unload. Optional Mineral Glass Centered rendered the title centered with right controls. Captured static LabradoriteGL offsets 0, 0.50, 0.85 and 1. AppStream and cursor checks passed. Next verify signed release and AUR. No host changes, animation performance, fractional scaling and other decorations remain unqualified.
+
 **2026-12-17: 0.4.3 preflight passed; waiting for maintainer signature.**
 Public GitHub main is `0f2a8394e8d1cd4af28fe1b3abc4ccc4d5b20c5c`.
 After 180 ms without input the Kite takes the shortest arc back at a
