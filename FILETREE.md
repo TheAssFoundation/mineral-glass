@@ -2,6 +2,13 @@
 
 ```text
 mineralGL/
+├── validation/
+│   ├── CMakeLists.txt       Build the standalone Qt fixture
+│   ├── main.cpp             Exercise KCM navigation, profiles, packing and grid panes
+│   ├── inspect              Run the staged KCM with a temporary home and session bus
+│   ├── preview              Capture private Wayland KWin and Qt Quick comparisons
+│   ├── Widget.qml           Textured wallpaper and glass text fixture
+│   └── probe.py             Check the current Liquid shader against Qt-packed values
 ├── docs/kite-mouse.png       Mouse tab with rotation disabled
 ├── docs/kite-hold.png        Private KWin settling and holding comparison
 ├── decoration/metadata.json     Optional KWin decoration identity
@@ -85,6 +92,7 @@ mineralGL/
 │   ├── materialfinish.h, wallpaperoptics.h, surfaceoptics.h, blursettings.h
 │   ├── presets.json, glass.kcfg, glassconfig.kcfgc, metadata.json, liquidglass.qrc
 │   ├── kcm/                 Settings module
+│   │   ├── materialpicker.h  Paged categories over stable shader rows
 │   └── shaders/             Blur, optics and material GLSL
 │       ├── mineral-material.glsl  Optical response of the original mineral profiles
 │       ├── crystal-plates.glsl    Shared crystal cells and Labradorite directional flash

@@ -3,6 +3,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 #include "config.h"
+#include "materialpicker.h"
 #include <QSaveFile>
 #include "glassconfig.h"
 #include "presets.h"
@@ -311,7 +312,7 @@ void LiquidGlassEffectConfig::setupShaderControls(QVBoxLayout *layout, QWidget *
 {
     auto *group = new QGroupBox(i18n("Optical material"), parent);
     auto *form = new QFormLayout(group);
-    m_shaderSelector = new QComboBox(group);
+    m_shaderSelector = new MaterialPicker(group);
     m_shaderSelector->setObjectName(QStringLiteral("globalShader"));
     const QStringList names{ i18n("Classic glass"), QStringLiteral("LiquidGL"), i18n("Milky OpalGL"),
         i18n("Black OpalGL"), QStringLiteral("JadeGL"), QStringLiteral("PatinaGL"), QStringLiteral("SapphireGL"),

@@ -1,0 +1,75 @@
+#!/bin/bash
+# Adapted from the Mineral Glass private KWin comparison. Run from checkout root.
+set -eu
+export OUT=$PWD/build STAGE=$PWD/build/$1/usr NAME=$2
+session=${SESSION_CONFIG:?set private bus config}
+d=$(mktemp -d /tmp/opencode/glass.XXXXXXXX);trap 'rm -rf -- "$d"' EXIT
+mkdir "$d/config"
+export HOME=$d XDG_RUNTIME_DIR=$d XDG_CONFIG_HOME=$d/config XDG_DATA_HOME=$d/data XDG_CACHE_HOME=$d/cache XDG_DATA_DIRS="$STAGE/share:/usr/share" XDG_SESSION_TYPE=wayland QT_PLUGIN_PATH="$STAGE/lib/qt6/plugins" QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1
+unset WAYLAND_DISPLAY DISPLAY
+cat >"$d/profile" <<'PY'
+import json,sys,os,pathlib
+m=sys.argv[2] if len(sys.argv)>2 else 'liquid'
+p=dict(version=1,OpticalShader=m,values=dict(MagnifyGlassStrength=float(sys.argv[1])/1000,BlurStrength=0,NoiseStrength=0),geometry=dict(BevelRatio=.1,BezelRatio=.025,RefractionRatio=.1),shaderProfiles=dict(liquid=dict(refractionGain=1,bezelGain=float(os.environ.get("RIM",4)),specular=0)))
+(pathlib.Path.home()/'config/kwinrc').write_text('[Plugins]\nliquidglassEnabled=true\nblurEnabled=false\nmineralkiteEnabled=false\n[Effect-liquidglass]\nDynamicTinting=false\nUnifiedMaterial='+json.dumps(p,separators=(',',':'))+'\n')
+PY
+python3 "$d/profile" 0
+cat >"$d/client" <<'SH'
+#!/bin/bash
+set -eu
+export QT_QPA_PLATFORM=wayland
+exec >"$OUT/$NAME-results" 2>&1
+kw(){ qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects."$@"; }
+kw loadedEffects |grep liquidglass
+export QT_DEBUG_PLUGINS=0
+if [[ -n ${DPR:-} ]];then
+ kscreen-doctor -j >"$HOME/outputs"
+ id=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["outputs"][0]["id"])' "$HOME/outputs")
+ kscreen-doctor "output.$id.scale.$DPR"
+ sleep .5
+ kscreen-doctor -j |python3 -c 'import sys,json;print("effective scale",json.load(sys.stdin)["outputs"][0]["scale"])'
+fi
+if [[ ${PICKER:-0} = 1 ]]; then
+ "$OUT/probe/check" test "$STAGE/lib/qt6/plugins/kwin/effects/configs/kwin_liquidglass_config.so"
+ exit 0
+fi
+if [[ ${WIDGET:-0} = 1 ]]; then
+ export QML_IMPORT_PATH="$STAGE/lib/qt6/qml" QSG_RHI_BACKEND=opengl
+ python3 "$HOME/profile" 20 "${MODEL:-liquid}"
+ page=$OUT/../validation/Widget.qml
+ if [[ ${TEXT:-0} = 1 ]];then
+  # A QML runner has no Plasmoid containment. Supply only the missing source.
+  sed -e '1i import org.mineralgl' -e '/readonly property var wallpaperItem: {/,/^    }/c\    property Item wallpaperItem' -e 's|Qt.resolvedUrl("shaders/|Qt.resolvedUrl("qrc:/qt/qml/org/mineralgl/shaders/|g' "$OUT/../widgets/common/TextGlass.qml" >"$HOME/FixtureText.qml"
+  sed 's/TextGlass {/FixtureText { wallpaperItem: wall;/' "$page" >"$HOME/Widget.qml"
+  page=$HOME/Widget.qml
+ fi
+ QT_DEBUG_PLUGINS=1 /usr/lib/qt6/bin/qml -I "$QML_IMPORT_PATH" "$page" & app=$!
+ trap 'if kill -0 "$app" 2>/dev/null;then kill -TERM "$app"; wait "$app" || test $? = 143;fi' EXIT
+ # The first QSB pipeline compilation can outlast the QML timer.
+ sleep 8
+ kill -0 "$app"
+ for n in 20 0 32 200; do
+   python3 "$HOME/profile" "$n" "${MODEL:-liquid}"; sleep .65
+   timeout 8 spectacle -b -n -f -o "$OUT/$NAME-$n.png"
+ done
+ echo PASS;exit 0
+fi
+"$OUT/probe/check" grid & app=$!
+trap 'kill -TERM "$app"; wait "$app" || test $? = 143' EXIT
+sleep 2
+kw debug liquidglass status
+kw debug liquidglass components
+for s in ${CASES:-0 8 16 20 22 23 24 25 26 32 64 100 150 200 150 100 64 32 26 25 24 23 22 20 16 8 0 acrylic milky-opal black-opal labradorite};do
+ case $s in [0-9]*) python3 "$HOME/profile" "$s";; *) python3 "$HOME/profile" 32 "$s";; esac
+ kw reconfigureEffect liquidglass
+ sleep "${DELAY:-.28}"
+ echo "$s $(kw debug liquidglass material)"
+ timeout 8 spectacle -b -n -f -o "$OUT/$NAME-$(printf '%02d' "${i:-0}")-$s.png"
+ i=$((${i:-0}+1))
+done
+echo PASS
+SH
+chmod +x "$d/client"
+QT_DEBUG_PLUGINS=1 dbus-run-session --config-file="$session" -- kwin_wayland --virtual --width 1200 --height 900 --scale "${3:-1}" --no-lockscreen --exit-with-session "$d/client" >"$OUT/$NAME.log" 2>&1
+grep -F "$STAGE/lib/qt6/plugins/kwin/effects/plugins/liquidglass.so" "$OUT/$NAME.log"|tail -2
+grep -q PASS "$OUT/$NAME-results"

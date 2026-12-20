@@ -1,0 +1,11 @@
+#!/usr/bin/bash
+# Disposable KCM preview. No live settings or session bus.
+set -eu
+plugin=$PWD/build/$1/usr/lib/qt6/plugins/kwin/effects/configs/kwin_liquidglass_config.so
+test -f "$plugin"
+d=$(mktemp -d);trap 'rm -rf -- "$d"' EXIT
+export HOME=$d XDG_CONFIG_HOME=$d/config XDG_DATA_HOME=$d/data XDG_STATE_HOME=$d/state XDG_CACHE_HOME=$d/cache QT_FORCE_STDERR_LOGGING=1
+cat >"$d/bus" <<'XML'
+<busconfig><type>session</type><listen>unix:tmpdir=/tmp</listen><policy context="default"><allow send_destination="*"/><allow receive_sender="*"/><allow own="*"/></policy></busconfig>
+XML
+dbus-run-session --config-file="$d/bus" -- build/probe/check "${2:-manual}" "$plugin"

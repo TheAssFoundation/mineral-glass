@@ -49,7 +49,7 @@ struct Parameter {
 
 inline constexpr std::array liquidParameters{
     Parameter{"refractionGain", 1, 0, 4, 0.05},
-    Parameter{"bezelGain", 4, 0, 6, 0.05},
+    Parameter{"bezelGain", 1, 0, 6, 0.05},
     Parameter{"aberration", 0, 0, 1, 0.05},
     Parameter{"magnification", 1, 0.8, 1.2, 0.01},
     Parameter{"specular", 1, 0, 2, 0.05},
@@ -410,7 +410,7 @@ inline ShaderSettings shaderSettings(const QJsonObject &profile)
     if (result.model == Liquid) {
         const auto &p = liquidParameters;
         const auto values = profiles.value(QStringLiteral("liquid")).toObject();
-        result.optics = {p[0].read(values) * refraction, p[1].read(values) * refraction, p[2].read(values), p[3].read(values)};
+        result.optics = {p[0].read(values), p[1].read(values), p[2].read(values), p[3].read(values)};
         result.surface.setX(p[4].read(values));
     } else if (result.model == MilkyOpal || result.model == BlackOpal) {
         const auto &p = opalParameters;
