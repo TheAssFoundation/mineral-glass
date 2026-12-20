@@ -433,3 +433,7 @@ License texts: [LICENSE](LICENSE) (GPL-3.0), `licenses/AGPL-3.0.txt`, and
 `licenses/GPL-2.0.txt` for imported KWin code under GPL-2.0-or-later. The
 LiquidGL material carries NaughtyDuk's MIT notice. No Apple fonts, desktop
 themes, launchers or installers are part of this project.
+
+## GitHub metrics
+
+[![TheAssFoundation GitHub metrics](https://raw.githubusercontent.com/TheAssFoundation/ass-reconnect/refs/heads/metrics/metrics.svg)](https://github.com/TheAssFoundation)
