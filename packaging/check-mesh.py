@@ -61,11 +61,12 @@ def check_cursors(root):
         for i, n in enumerate(sizes):
             kind, size, start = struct.unpack_from('<3I', data, 16 + 12*i)
             assert kind == image_type and size == n
-            hot = max(1, round(n * .026))
-            assert struct.unpack_from('<9I', data, start) == (36, kind, n, 1, n, n, hot, hot, 0), (file, n)
-            pixels = data[start+36:start+36+4*n*n]
-            assert len(pixels) == 4*n*n and pixels[4*hot*(n+1)+3], (file, n)
-            assert not any(pixels[4*n*(n-1)+3::4]) and not any(pixels[4*n-1::4*n]), (file, n)
+            hot = max(1, round(n * .026)) + 1  # one pixel past the tip for the keyline (bake.py sprite)
+            m = n + 1  # the neutral arrow's canvas has one spare row and column for its keyline
+            assert struct.unpack_from('<9I', data, start) == (36, kind, n, 1, m, m, hot, hot, 0), (file, n)
+            pixels = data[start+36:start+36+4*m*m]
+            assert len(pixels) == 4*m*m and pixels[4*hot*(m+1)+3], (file, n)
+            assert not any(pixels[4*m*(m-1)+3::4]) and not any(pixels[4*m-1::4*m]), (file, n)
             poses[n].add(pixels)
     assert all(len(angles) == 13 for angles in poses.values())
     print('13 different tilt poses at each of 8 sizes, consistent hotspots')
@@ -111,7 +112,8 @@ def check_cursors(root):
                 assert header[:4] == (36, kind, n, 1), file
                 width, height = header[4:6]
                 moving = file.name.startswith('rock-')
-                assert width == height and (n < width <= n*1.25 if moving else width == n), file
+                kite = file.name == 'left_ptr' or file.name.startswith('kite-')
+                assert width == height and (n < width <= n*1.25 if moving else width == n + kite), file
                 x, y, delay = header[6:]
                 assert x < width and y < height and delay == (70 if frames > 1 else 0), file
                 pixels = data[start+36:start+36+4*width*height]
@@ -120,7 +122,7 @@ def check_cursors(root):
                 if file.name in ('crosshair', 'wait'):
                     assert (x, y) == (n//2, n//2) and not alpha[n*y+x], file
                 elif not moving:
-                    assert alpha[n*y+x], (file, n, x, y)
+                    assert alpha[width*y+x], (file, n, x, y)
                 seen.add(pixels)
                 hot.add((x, y))
             assert len(hot) == 1 and len(seen) == frames, (file, n)

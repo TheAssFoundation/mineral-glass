@@ -327,8 +327,11 @@ def sprite(master,frame,n):
     if frame.kite and not frame.kite[2]:
         # One pixel more than the tip needs: the dark keyline (BoxBlur 9 on the
         # master) reaches about 0.75 px past the tip and was clipped at 32-48 and 96-128.
-        x=y=max(1,round(n*.026))+(not frame.rock)
-        step=384/(n-2*(x+.75))
+        # The scale stays that of the tilt poses, so the neutral arrow keeps its size.
+        base=max(1,round(n*.026))
+        step=384/(n-2*(base+.75))
+        x=y=base+(not frame.rock)
+        side+=not frame.rock # and one more row and column so its base is not clipped either
         origin=64
         if frame.rock:
             # Keep the nominal Xcursor size and scale. Add transparent space
