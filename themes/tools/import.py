@@ -238,6 +238,7 @@ def gtk(home, out, report):
             f'[X-GNOME-Metatheme]\nGtkTheme=Mineral-Glass-{mode}\nIconTheme=Mineral-Glass-Icons-{mode}\n'
             'CursorTheme=MineralKiteMesh\nButtonLayout=close,minimize,maximize:menu\n')
         assert glass_windows(dst) >= 1, dst
+        assert titlebuttons(dst) > 0, dst
         report[f'gtk/Mineral-Glass-{mode}'] = sum(len(fs) for _, _, fs in os.walk(dst))
     (dest / 'MODIFICATIONS.md').write_text(
         f'# Mineral Glass GTK themes\n\nModified {TODAY} by The Ass Foundation from the MacTahoe GTK theme as shipped by\n'
@@ -245,7 +246,9 @@ def gtk(home, out, report):
         '`../../licenses/MIT-MacTahoe-gtk.txt`).\n\n- Renamed; only gtk-2.0, gtk-3.0 and gtk-4.0 kept (shell, dock and\n'
         '  window-manager themes for other desktops removed).\n'
         '- GTK3: the focused window background is the named colour mineral_glass_window_dark/_light, default\n'
-        '  dark 100% and light 25% see-through, adjustable with mineral-glass-transparency.\n')
+        '  dark 100% and light 25% see-through, adjustable with mineral-glass-transparency.\n'
+        '- Title bar buttons: the coloured round buttons are replaced by original glyph buttons matching the\n'
+        '  Mineral Glass Centered window decoration (tools/titlebuttons.py).\n')
 
 # GTK3 window glass: the focused CSD window background ("glass") is a named colour, so a user file
 # (~/.config/gtk-3.0/gtk.css, written by mineral-glass-transparency) can override it per colour family.
@@ -272,6 +275,27 @@ def glass_windows(theme: pathlib.Path) -> int:
                 f'@define-color {name} rgba({m.group(2)}, {m.group(3)}, {m.group(4)}, {alpha:g});\n' + text)
         css.write_text(text); done += 1
     return done
+
+def titlebuttons(theme: pathlib.Path) -> int:
+    """Replace the coloured "traffic light" title buttons with glyph buttons matching Mineral Glass Centered."""
+    sys.path.insert(0, str(pathlib.Path(__file__).parent))
+    import titlebuttons as tb
+    refs = 0
+    for version in ('gtk-3.0', 'gtk-4.0'):
+        assets = theme / version / 'windows-assets'
+        if assets.is_dir():
+            shutil.rmtree(assets)  # only the golden-gate SVGs are used; the titlebutton PNGs were unused
+        tb.write(assets)
+        for css in sorted((theme / version).glob('gtk*.css')):
+            if css.is_symlink():
+                continue
+            text = css.read_text()
+            new = text.replace('windows-assets/golden-gate-', 'windows-assets/mineral-glass-')
+            refs += text.count('windows-assets/golden-gate-')
+            css.write_text(new)
+            for ref in set(re.findall(r'windows-assets/([A-Za-z0-9@._-]+)', new)):
+                assert (assets / ref).is_file(), (css, ref)
+    return refs
 
 def subst_ids(text: str, mode: str) -> str:
     low = mode.lower()

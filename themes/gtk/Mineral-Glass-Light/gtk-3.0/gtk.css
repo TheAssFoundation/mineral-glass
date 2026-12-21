@@ -5002,83 +5002,83 @@ headerbar button.titlebutton.close:backdrop, headerbar button.titlebutton.maximi
 }
 
 headerbar button.titlebutton.close {
-  background-image: url("windows-assets/golden-gate-close-light.svg");
+  background-image: url("windows-assets/mineral-glass-close-light.svg");
 }
 
 headerbar button.titlebutton.close:backdrop {
-  background-image: url("windows-assets/golden-gate-close-backdrop-light.svg");
+  background-image: url("windows-assets/mineral-glass-close-backdrop-light.svg");
 }
 
 headerbar button.titlebutton.close:backdrop:hover {
-  background-image: url("windows-assets/golden-gate-close-backdrop-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-close-backdrop-hover-light.svg");
 }
 
 headerbar button.titlebutton.close:hover {
-  background-image: url("windows-assets/golden-gate-close-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-close-hover-light.svg");
 }
 
 headerbar button.titlebutton.close:active {
-  background-image: url("windows-assets/golden-gate-close-active-light.svg");
+  background-image: url("windows-assets/mineral-glass-close-active-light.svg");
 }
 
 headerbar button.titlebutton.maximize {
-  background-image: url("windows-assets/golden-gate-maximize-light.svg");
+  background-image: url("windows-assets/mineral-glass-maximize-light.svg");
 }
 
 headerbar button.titlebutton.maximize:backdrop {
-  background-image: url("windows-assets/golden-gate-maximize-backdrop-light.svg");
+  background-image: url("windows-assets/mineral-glass-maximize-backdrop-light.svg");
 }
 
 headerbar button.titlebutton.maximize:backdrop:hover {
-  background-image: url("windows-assets/golden-gate-maximize-backdrop-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-maximize-backdrop-hover-light.svg");
 }
 
 headerbar button.titlebutton.maximize:hover {
-  background-image: url("windows-assets/golden-gate-maximize-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-maximize-hover-light.svg");
 }
 
 headerbar button.titlebutton.maximize:active {
-  background-image: url("windows-assets/golden-gate-maximize-active-light.svg");
+  background-image: url("windows-assets/mineral-glass-maximize-active-light.svg");
 }
 
 headerbar button.titlebutton.minimize {
-  background-image: url("windows-assets/golden-gate-minimize-light.svg");
+  background-image: url("windows-assets/mineral-glass-minimize-light.svg");
 }
 
 headerbar button.titlebutton.minimize:backdrop {
-  background-image: url("windows-assets/golden-gate-minimize-backdrop-light.svg");
+  background-image: url("windows-assets/mineral-glass-minimize-backdrop-light.svg");
 }
 
 headerbar button.titlebutton.minimize:backdrop:hover {
-  background-image: url("windows-assets/golden-gate-minimize-backdrop-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-minimize-backdrop-hover-light.svg");
 }
 
 headerbar button.titlebutton.minimize:hover {
-  background-image: url("windows-assets/golden-gate-minimize-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-minimize-hover-light.svg");
 }
 
 headerbar button.titlebutton.minimize:active {
-  background-image: url("windows-assets/golden-gate-minimize-active-light.svg");
+  background-image: url("windows-assets/mineral-glass-minimize-active-light.svg");
 }
 
 .fullscreen headerbar button.titlebutton.maximize, .maximized headerbar button.titlebutton.maximize {
-  background-image: url("windows-assets/golden-gate-restore-light.svg");
+  background-image: url("windows-assets/mineral-glass-restore-light.svg");
 }
 
 .fullscreen headerbar button.titlebutton.maximize:backdrop, .maximized headerbar button.titlebutton.maximize:backdrop {
-  background-image: url("windows-assets/golden-gate-restore-backdrop-light.svg");
+  background-image: url("windows-assets/mineral-glass-restore-backdrop-light.svg");
 }
 
 .fullscreen headerbar button.titlebutton.maximize:backdrop:hover, .maximized headerbar button.titlebutton.maximize:backdrop:hover {
-  background-image: url("windows-assets/golden-gate-restore-backdrop-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-restore-backdrop-hover-light.svg");
 }
 
 .fullscreen headerbar button.titlebutton.maximize:hover, .maximized headerbar button.titlebutton.maximize:hover {
-  background-image: url("windows-assets/golden-gate-restore-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-restore-hover-light.svg");
 }
 
 .fullscreen headerbar button.titlebutton.maximize:active, .maximized headerbar button.titlebutton.maximize:active {
-  background-image: url("windows-assets/golden-gate-restore-active-light.svg");
+  background-image: url("windows-assets/mineral-glass-restore-active-light.svg");
 }
 
 /*********
@@ -10379,39 +10379,39 @@ window.budgie-switcher-window flowboxchild {
 }
 
 .budgie-panel box.titlebar > button.image-button.titlebutton.close:backdrop {
-  background-image: url("windows-assets/golden-gate-close-light.svg");
+  background-image: url("windows-assets/mineral-glass-close-light.svg");
 }
 
 .budgie-panel box.titlebar > button.image-button.titlebutton.close:backdrop:hover {
-  background-image: url("windows-assets/golden-gate-close-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-close-hover-light.svg");
 }
 
 .budgie-panel box.titlebar > button.image-button.titlebutton.close:backdrop:active {
-  background-image: url("windows-assets/golden-gate-close-active-light.svg");
+  background-image: url("windows-assets/mineral-glass-close-active-light.svg");
 }
 
 .budgie-panel box.titlebar > button.image-button.titlebutton.maximize:backdrop {
-  background-image: url("windows-assets/golden-gate-maximize-light.svg");
+  background-image: url("windows-assets/mineral-glass-maximize-light.svg");
 }
 
 .budgie-panel box.titlebar > button.image-button.titlebutton.maximize:backdrop:hover {
-  background-image: url("windows-assets/golden-gate-maximize-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-maximize-hover-light.svg");
 }
 
 .budgie-panel box.titlebar > button.image-button.titlebutton.maximize:backdrop:active {
-  background-image: url("windows-assets/golden-gate-maximize-active-light.svg");
+  background-image: url("windows-assets/mineral-glass-maximize-active-light.svg");
 }
 
 .budgie-panel box.titlebar > button.image-button.titlebutton.minimize:backdrop {
-  background-image: url("windows-assets/golden-gate-minimize-light.svg");
+  background-image: url("windows-assets/mineral-glass-minimize-light.svg");
 }
 
 .budgie-panel box.titlebar > button.image-button.titlebutton.minimize:backdrop:hover {
-  background-image: url("windows-assets/golden-gate-minimize-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-minimize-hover-light.svg");
 }
 
 .budgie-panel box.titlebar > button.image-button.titlebutton.minimize:backdrop:active {
-  background-image: url("windows-assets/golden-gate-minimize-active-light.svg");
+  background-image: url("windows-assets/mineral-glass-minimize-active-light.svg");
 }
 
 .budgie-panel box.titlebar.horizontal {

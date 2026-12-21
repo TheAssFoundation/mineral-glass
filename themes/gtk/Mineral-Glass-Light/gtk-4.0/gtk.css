@@ -2844,83 +2844,83 @@ headerbar windowcontrols button.close:backdrop, headerbar windowcontrols button.
 }
 
 headerbar windowcontrols button.close {
-  background-image: url("windows-assets/golden-gate-close-light.svg");
+  background-image: url("windows-assets/mineral-glass-close-light.svg");
 }
 
 headerbar windowcontrols button.close:backdrop {
-  background-image: url("windows-assets/golden-gate-close-backdrop-light.svg");
+  background-image: url("windows-assets/mineral-glass-close-backdrop-light.svg");
 }
 
 headerbar windowcontrols button.close:backdrop:hover {
-  background-image: url("windows-assets/golden-gate-close-backdrop-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-close-backdrop-hover-light.svg");
 }
 
 headerbar windowcontrols button.close:hover {
-  background-image: url("windows-assets/golden-gate-close-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-close-hover-light.svg");
 }
 
 headerbar windowcontrols button.close:active {
-  background-image: url("windows-assets/golden-gate-close-active-light.svg");
+  background-image: url("windows-assets/mineral-glass-close-active-light.svg");
 }
 
 headerbar windowcontrols button.maximize {
-  background-image: url("windows-assets/golden-gate-maximize-light.svg");
+  background-image: url("windows-assets/mineral-glass-maximize-light.svg");
 }
 
 headerbar windowcontrols button.maximize:backdrop {
-  background-image: url("windows-assets/golden-gate-maximize-backdrop-light.svg");
+  background-image: url("windows-assets/mineral-glass-maximize-backdrop-light.svg");
 }
 
 headerbar windowcontrols button.maximize:backdrop:hover {
-  background-image: url("windows-assets/golden-gate-maximize-backdrop-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-maximize-backdrop-hover-light.svg");
 }
 
 headerbar windowcontrols button.maximize:hover {
-  background-image: url("windows-assets/golden-gate-maximize-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-maximize-hover-light.svg");
 }
 
 headerbar windowcontrols button.maximize:active {
-  background-image: url("windows-assets/golden-gate-maximize-active-light.svg");
+  background-image: url("windows-assets/mineral-glass-maximize-active-light.svg");
 }
 
 headerbar windowcontrols button.minimize {
-  background-image: url("windows-assets/golden-gate-minimize-light.svg");
+  background-image: url("windows-assets/mineral-glass-minimize-light.svg");
 }
 
 headerbar windowcontrols button.minimize:backdrop {
-  background-image: url("windows-assets/golden-gate-minimize-backdrop-light.svg");
+  background-image: url("windows-assets/mineral-glass-minimize-backdrop-light.svg");
 }
 
 headerbar windowcontrols button.minimize:backdrop:hover {
-  background-image: url("windows-assets/golden-gate-minimize-backdrop-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-minimize-backdrop-hover-light.svg");
 }
 
 headerbar windowcontrols button.minimize:hover {
-  background-image: url("windows-assets/golden-gate-minimize-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-minimize-hover-light.svg");
 }
 
 headerbar windowcontrols button.minimize:active {
-  background-image: url("windows-assets/golden-gate-minimize-active-light.svg");
+  background-image: url("windows-assets/mineral-glass-minimize-active-light.svg");
 }
 
 .fullscreen headerbar windowcontrols button.maximize, .maximized headerbar windowcontrols button.maximize {
-  background-image: url("windows-assets/golden-gate-restore-light.svg");
+  background-image: url("windows-assets/mineral-glass-restore-light.svg");
 }
 
 .fullscreen headerbar windowcontrols button.maximize:backdrop, .maximized headerbar windowcontrols button.maximize:backdrop {
-  background-image: url("windows-assets/golden-gate-restore-backdrop-light.svg");
+  background-image: url("windows-assets/mineral-glass-restore-backdrop-light.svg");
 }
 
 .fullscreen headerbar windowcontrols button.maximize:backdrop:hover, .maximized headerbar windowcontrols button.maximize:backdrop:hover {
-  background-image: url("windows-assets/golden-gate-restore-backdrop-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-restore-backdrop-hover-light.svg");
 }
 
 .fullscreen headerbar windowcontrols button.maximize:hover, .maximized headerbar windowcontrols button.maximize:hover {
-  background-image: url("windows-assets/golden-gate-restore-hover-light.svg");
+  background-image: url("windows-assets/mineral-glass-restore-hover-light.svg");
 }
 
 .fullscreen headerbar windowcontrols button.maximize:active, .maximized headerbar windowcontrols button.maximize:active {
-  background-image: url("windows-assets/golden-gate-restore-active-light.svg");
+  background-image: url("windows-assets/mineral-glass-restore-active-light.svg");
 }
 
 headerbar.default-decoration {
