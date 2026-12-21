@@ -70,6 +70,10 @@ package() {
     test -s "$data/wallpapers/Mineral-Glass-Exuma/metadata.json"
     test -x "$pkgdir/usr/lib/libexec/mineral-glass-kvantum-follow"
     test -s "$pkgdir/etc/xdg/autostart/mineral-glass-kvantum-follow.desktop"
+    test -x "$pkgdir/usr/bin/mineral-glass-transparency"
+    test -s "$pkgdir/usr/share/applications/mineral-glass-transparency.desktop"
+    grep -q '@define-color mineral_glass_window_dark rgba(42, 42, 42, 0);' "$data/themes/Mineral-Glass-Dark/gtk-3.0/gtk.css"
+    grep -q '@define-color mineral_glass_window_light rgba(255, 255, 255, 0.75);' "$data/themes/Mineral-Glass-Light/gtk-3.0/gtk.css"
     for applet in mineral-glass/widgets/applets/* mineral-glass/widgets/local.liquidsystemload mineral-glass/widgets/org.mineralgl.settings; do
         test -s "$data/plasma/plasmoids/${applet##*/}/metadata.json"
     done

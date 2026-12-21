@@ -21,3 +21,6 @@ install(DIRECTORY cosmic/bundles/ DESTINATION "${_data}/cosmic")
 install(PROGRAMS tools/kvantum-follow.py DESTINATION "${KDE_INSTALL_LIBEXECDIR}" RENAME mineral-glass-kvantum-follow)
 configure_file(mineral-glass-kvantum-follow.desktop.in "${CMAKE_CURRENT_BINARY_DIR}/mineral-glass-kvantum-follow.desktop" @ONLY)
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/mineral-glass-kvantum-follow.desktop" DESTINATION "${KDE_INSTALL_AUTOSTARTDIR}")
+# GTK3 window transparency for both themes (0 = opaque .. 100 = see-through), as a window and a command.
+install(PROGRAMS tools/transparency.py DESTINATION "${KDE_INSTALL_BINDIR}" RENAME mineral-glass-transparency)
+install(FILES mineral-glass-transparency.desktop DESTINATION "${KDE_INSTALL_APPDIR}")

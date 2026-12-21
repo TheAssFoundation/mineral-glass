@@ -1,3 +1,6 @@
+/* Mineral Glass: window glass, 0 = opaque .. 100 = see-through (25 here).
+   Override with mineral-glass-transparency. */
+@define-color mineral_glass_window_light rgba(255, 255, 255, 0.75);
 /*
  * ============================================================
  * WINDOW TRANSPARENCY (BLUR) - GTK3
@@ -470,7 +473,7 @@ modelbutton.flat {
 
 .background.csd {
   border-radius: 0 0 24px 24px;
-  background-color: rgba(255, 255, 255, 0.55);
+  background-color: @mineral_glass_window_light;
 }
 
 .background.csd.maximized, .background.csd.tiled, .background.csd.fullscreen {

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Mineral Glass Transparency
+Comment=How see-through GTK app windows are in Mineral Glass Dark and Light
+Exec=mineral-glass-transparency
+Icon=preferences-desktop-theme
+Categories=Settings;DesktopSettings;
+Keywords=glass;transparency;opacity;theme;gtk;

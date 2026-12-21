@@ -237,12 +237,41 @@ def gtk(home, out, report):
             f'Name=Mineral-Glass-{mode}\nComment=Mineral Glass {mode.lower()} GTK theme\nEncoding=UTF-8\n\n'
             f'[X-GNOME-Metatheme]\nGtkTheme=Mineral-Glass-{mode}\nIconTheme=Mineral-Glass-Icons-{mode}\n'
             'CursorTheme=MineralKiteMesh\nButtonLayout=close,minimize,maximize:menu\n')
+        assert glass_windows(dst) >= 1, dst
         report[f'gtk/Mineral-Glass-{mode}'] = sum(len(fs) for _, _, fs in os.walk(dst))
     (dest / 'MODIFICATIONS.md').write_text(
         f'# Mineral Glass GTK themes\n\nModified {TODAY} by The Ass Foundation from the MacTahoe GTK theme as shipped by\n'
         'macos-tahoe-liquid-kde (MacTahoe-gtk-theme, Copyright (c) 2021 WhiteSur Developers, MIT; see\n'
         '`../../licenses/MIT-MacTahoe-gtk.txt`).\n\n- Renamed; only gtk-2.0, gtk-3.0 and gtk-4.0 kept (shell, dock and\n'
-        '  window-manager themes for other desktops removed).\n')
+        '  window-manager themes for other desktops removed).\n'
+        '- GTK3: the focused window background is the named colour mineral_glass_window_dark/_light, default\n'
+        '  dark 100% and light 25% see-through, adjustable with mineral-glass-transparency.\n')
+
+# GTK3 window glass: the focused CSD window background ("glass") is a named colour, so a user file
+# (~/.config/gtk-3.0/gtk.css, written by mineral-glass-transparency) can override it per colour family.
+# Defaults chosen by the owner, on 0 = opaque .. 100 = see-through: dark 100, light 25.
+GLASS_DEFAULT = {'dark': 100, 'light': 25}
+GLASS_RULE = re.compile(r'(\n\.background\.csd \{\n  border-radius: 0 0 24px 24px;\n  background-color: )'
+                        r'rgba\((\d+), (\d+), (\d+), [0-9.]+\)(;\n\})')
+
+def glass_windows(theme: pathlib.Path) -> int:
+    done = 0
+    for css in sorted((theme / 'gtk-3.0').glob('gtk*.css')):
+        if css.is_symlink():
+            continue
+        text = css.read_text()
+        m = GLASS_RULE.search(text)
+        if not m:
+            continue
+        family = 'light' if int(m.group(2)) > 127 else 'dark'
+        alpha = (100 - GLASS_DEFAULT[family]) / 100
+        name = f'mineral_glass_window_{family}'
+        text = text[:m.start()] + f'{m.group(1)}@{name}{m.group(5)}' + text[m.end():]
+        text = (f'/* Mineral Glass: window glass, 0 = opaque .. 100 = see-through ({GLASS_DEFAULT[family]} here).\n'
+                f'   Override with mineral-glass-transparency. */\n'
+                f'@define-color {name} rgba({m.group(2)}, {m.group(3)}, {m.group(4)}, {alpha:g});\n' + text)
+        css.write_text(text); done += 1
+    return done
 
 def subst_ids(text: str, mode: str) -> str:
     low = mode.lower()
