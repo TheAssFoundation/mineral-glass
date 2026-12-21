@@ -68,7 +68,7 @@ package() {
     test -s "$data/Kvantum/MineralGlass/MineralGlass.kvconfig"
     test -s "$data/Kvantum/MineralGlassDark/MineralGlassDark.kvconfig"
     test -s "$data/wallpapers/Mineral-Glass-Exuma/metadata.json"
-    test -x "$pkgdir/usr/lib/mineral-glass-kvantum-follow"
+    test -x "$pkgdir/usr/lib/libexec/mineral-glass-kvantum-follow"
     test -s "$pkgdir/etc/xdg/autostart/mineral-glass-kvantum-follow.desktop"
     for applet in mineral-glass/widgets/applets/* mineral-glass/widgets/local.liquidsystemload mineral-glass/widgets/org.mineralgl.settings; do
         test -s "$data/plasma/plasmoids/${applet##*/}/metadata.json"
