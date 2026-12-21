@@ -296,8 +296,13 @@ def kde(home, out, report):
             f'[kdeglobals][KDE]\nwidgetStyle=kvantum\nLookAndFeelPackage=org.mineralglass.{low}\n\n'
             '[kcminputrc][Mouse]\ncursorTheme=MineralKiteMesh\n\n'
             '[kwinrc][org.kde.kdecoration2]\nlibrary=org.kde.kwin.aurorae\ntheme=org.mineralglass.centered\n'
-            'BorderSize=Tiny\nButtonsOnLeft=\nButtonsOnRight=IAX\n\n'
-            f'[plasmarc][Theme]\nname=Mineral-Glass-{mode}\n')
+            'BorderSize=Tiny\n\n'
+            f'[plasmarc][Theme]\nname=Mineral-Glass-{mode}\n\n'
+            '[Wallpaper]\nImage=Mineral-Glass-Exuma\n')
+        # Title bar buttons are layout, which Plasma reads from layoutdefaults (applied with "desktop and
+        # window layout" in the global theme page or plasma-apply-lookandfeel --resetLayout).
+        (lnf / 'contents/layoutdefaults').write_text(
+            '[kwinrc][org.kde.kdecoration2]\nButtonsOnLeft=\nButtonsOnRight=IAX\n')
         json.dump({'KPackageStructure': 'Plasma/LookAndFeel', 'KPlugin': {
             'Authors': [{'Name': 'The Ass Foundation'}, {'Name': 'Lester Cordero Murillo (original MacTahoe Liquid KDE)'}],
             'Category': 'Global Themes (Plasma 6)', 'Description': f'Mineral Glass {low}: colours, Plasma style, '

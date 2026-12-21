@@ -15,8 +15,9 @@ cursorTheme=MineralKiteMesh
 library=org.kde.kwin.aurorae
 theme=org.mineralglass.centered
 BorderSize=Tiny
-ButtonsOnLeft=
-ButtonsOnRight=IAX
 
 [plasmarc][Theme]
 name=Mineral-Glass-Dark
+
+[Wallpaper]
+Image=Mineral-Glass-Exuma
