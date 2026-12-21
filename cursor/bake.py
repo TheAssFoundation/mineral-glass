@@ -325,7 +325,9 @@ def render(v,frame):
 def sprite(master,frame,n):
     side=n
     if frame.kite and not frame.kite[2]:
-        x=y=max(1,round(n*.026))
+        # One pixel more than the tip needs: the dark keyline (BoxBlur 9 on the
+        # master) reaches about 0.75 px past the tip and was clipped at 32-48 and 96-128.
+        x=y=max(1,round(n*.026))+(not frame.rock)
         step=384/(n-2*(x+.75))
         origin=64
         if frame.rock:
@@ -338,8 +340,11 @@ def sprite(master,frame,n):
         u,v=origin-(x+.5)*step,origin-(y+.5)*step
         box=(u,v,u+side*step,v+side*step)
     else:
-        x,y=(round(t*n/32) for t in frame.hot)
-        box=(64,64,448,448)
+        # Room for the keyline around shapes that fill the 384 px design box
+        # (12 master px, as the blur spreads 9), with the hotspot kept on its spot.
+        m=12
+        x,y=(round((t*12+m)*n/(384+2*m)) for t in frame.hot)
+        box=(64-m,64-m,448+m,448+m)
     # A box filter integrates coverage without ringing into transparent pixels.
     image=master.resize((side,side),Image.Resampling.BOX,box=box)
     return side,x,y,image.tobytes('raw','BGRa') # premultiplied little-endian ARGB
