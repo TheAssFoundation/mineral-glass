@@ -40,6 +40,35 @@ KEEP_DESPITE = re.compile(r'(pineapple|kappfinder|xfce4-appfinder|org\.xfce\.app
 OFFICE = [(re.compile(r'wordprocessingml|msword|ms-word'), 'x-office-document'),
           (re.compile(r'spreadsheetml|ms-excel'), 'x-office-spreadsheet'),
           (re.compile(r'presentationml|ms-powerpoint'), 'x-office-presentation')]
+# Windows logos on file, folder and share icons: point at the set's own generic icons (same folder).
+VENDOR_GENERIC = [(re.compile(r'^folder-windows'), 'folder'),
+                  (re.compile(r'^application-(x-ms-dos-executable|x-msdownload|x-ms-wim|x-msi|'
+                              r'vnd\.microsoft\.portable-executable)$'), 'application-x-executable'),
+                  (re.compile(r'^preferences-system-network-server-share-windows$'), 'preferences-system-network-server-share'),
+                  (re.compile(r'^preferences-system-network-share-windows$'), 'preferences-system-network-share')]
+# Vendor brand marks of apps that are not shipped here.
+VENDOR_DROP = re.compile(r'^(microsoft-edge|im-skype|skype)')
+
+def strip_vendor(theme: pathlib.Path) -> int:
+    """Replace Windows-logo icons by links to generic ones and drop Microsoft/Skype brand marks."""
+    changed = 0
+    for dirpath, _, files in os.walk(theme):
+        d = pathlib.Path(dirpath)
+        for f in sorted(files):
+            p = d / f
+            s, ext = stem(f), f[len(stem(f)):]
+            base = s.removesuffix('-symbolic')
+            target = next((t for rx, t in VENDOR_GENERIC if rx.search(base)), None)
+            if VENDOR_DROP.search(base):
+                p.unlink(); changed += 1
+            elif target:
+                link = target + ('-symbolic' if s.endswith('-symbolic') else '') + ext
+                p.unlink(); changed += 1
+                if (d / link).exists():
+                    os.symlink(link, p)
+    prune_dangling(theme)
+    return changed
+
 # Apple devices: point at generic device icons.
 DEVICES = {'phone-apple-iphone': 'phone', 'computer-apple-ipad': 'computer', 'multimedia-player-apple-ipod-touch':
            'multimedia-player'}
@@ -175,6 +204,7 @@ def icons(home, out, apps, lucide, report):
                     target = DEVICES[s.removesuffix('-symbolic')] + ('-symbolic' if s.endswith('-symbolic') else '')
                 if target and (dst / rel_dir / (target + ext)).exists() and not (dst / rel_dir / f).exists():
                     os.symlink(target + ext, dst / rel_dir / f)
+        strip_vendor(dst)
         removed = prune_dangling(dst)
         rewrite_index(dst / 'index.theme', name, inherits, hidden, comment)
         report[name] = dict(dropped, dangling_links=removed,
@@ -212,6 +242,7 @@ def icons(home, out, apps, lucide, report):
             '- Kept only app icons used by applications installed on the maintainer\'s system; other apps fall back.\n'
             '- Removed artwork copying Apple logos, Apple app icons and devices, and Microsoft Office logos.\n'
             '  Office documents and Apple device names point at the generic icons of this set.\n'
+            '- Windows-logo file, folder and share icons point at the generic ones; Microsoft Edge and Skype marks removed.\n'
             '- `start-here`/`distributor-logo` show the Assle mark (The Ass Foundation).\n'
             '- Replacement app icons drawn new: Mineral Glass tile plus a Lucide glyph (ISC, https://lucide.dev).\n')
 

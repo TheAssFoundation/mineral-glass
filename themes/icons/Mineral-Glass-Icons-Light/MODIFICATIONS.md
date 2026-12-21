@@ -8,5 +8,6 @@ present, and THIRD_PARTY_NOTICES.md for its own provenance notes).
 - Kept only app icons used by applications installed on the maintainer's system; other apps fall back.
 - Removed artwork copying Apple logos, Apple app icons and devices, and Microsoft Office logos.
   Office documents and Apple device names point at the generic icons of this set.
+- Windows-logo file, folder and share icons point at the generic ones; Microsoft Edge and Skype marks removed.
 - `start-here`/`distributor-logo` show the Assle mark (The Ass Foundation).
 - Replacement app icons drawn new: Mineral Glass tile plus a Lucide glyph (ISC, https://lucide.dev).
