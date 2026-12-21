@@ -17,10 +17,10 @@ install(DIRECTORY Kvantum/MineralGlass Kvantum/MineralGlassDark DESTINATION "${_
 install(DIRECTORY wallpapers/Mineral-Glass-Exuma DESTINATION "${_data}/wallpapers")
 # COSMIC system theme bundles (listed in COSMIC Settings > Appearance, adopted on first pick).
 install(DIRECTORY cosmic/bundles/ DESTINATION "${_data}/cosmic")
-# Plasma: keep the Kvantum theme in step with the Mineral Glass global theme (light/dark).
-install(PROGRAMS tools/kvantum-follow.py DESTINATION "${KDE_INSTALL_LIBEXECDIR}" RENAME mineral-glass-kvantum-follow)
-configure_file(mineral-glass-kvantum-follow.desktop.in "${CMAKE_CURRENT_BINARY_DIR}/mineral-glass-kvantum-follow.desktop" @ONLY)
-install(FILES "${CMAKE_CURRENT_BINARY_DIR}/mineral-glass-kvantum-follow.desktop" DESTINATION "${KDE_INSTALL_AUTOSTARTDIR}")
+# Plasma: keep Kvantum and GTK in step with the Mineral Glass global theme (light/dark).
+install(PROGRAMS tools/plasma-follow.py DESTINATION "${KDE_INSTALL_LIBEXECDIR}" RENAME mineral-glass-plasma-follow)
+configure_file(mineral-glass-plasma-follow.desktop.in "${CMAKE_CURRENT_BINARY_DIR}/mineral-glass-plasma-follow.desktop" @ONLY)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/mineral-glass-plasma-follow.desktop" DESTINATION "${KDE_INSTALL_AUTOSTARTDIR}")
 # GTK3 window transparency for both themes (0 = opaque .. 100 = see-through), as a window and a command.
 install(PROGRAMS tools/transparency.py DESTINATION "${KDE_INSTALL_BINDIR}" RENAME mineral-glass-transparency)
 install(FILES mineral-glass-transparency.desktop DESTINATION "${KDE_INSTALL_APPDIR}")
