@@ -2,7 +2,9 @@
 
 # Mineral Glass
 
-**An all-in-one theme for KDE Plasma 6.** The `mineral-glass` AUR package
+**Version 0.5.0** · Arch package `mineral-glass 0.5.0-1` (AUR)
+
+**An all-in-one theme for KDE Plasma 6 and COSMIC.** The `mineral-glass` AUR package
 brings together the KWin effect, Mineral Glass Settings, **15 glass widgets**
 including Glass Text Clock, **MineralCursorGL** and EliverLara's **Tahoe
 Launcher** with the Assle™ icon.
@@ -14,6 +16,7 @@ onto the pointer, too.
 **[Open the live showcase ↗](https://theassfoundation.github.io/mineral-glass/demo/)**
 · [Install and update](#install-and-update)
 · [Find the widgets](#where-are-the-mesh-widgets)
+· [Dark and Light themes](#mineral-glass-dark-and-light)
 · [AUR package](https://aur.archlinux.org/packages/mineral-glass)
 
 See your local time through glass. Change the mesh, try all 47 cursor
@@ -42,6 +45,27 @@ widget. Plasma lists the widgets under their own names.
 Each instance keeps its own depth and tessellation. The mesh resizes with
 the widget, independently of the global **Gem cut**. The shader lights the
 triangle faces while the text outline and click targets stay in place.
+
+## Mineral Glass Dark and Light
+
+From **0.5.0** the package includes two complete desktop looks, each with its own GTK theme, icon set, colours,
+Plasma style, Kvantum style and the NASA Exuma wallpaper (day and night). The cursor is MineralKiteMesh in both.
+
+- **COSMIC**: open **Settings → Desktop → Appearance** and pick the Mineral Glass card under **Dark theme** and
+  under **Light theme**. Colours, icons, cursor and wallpaper change at once. GTK apps follow with
+  `mesmerize-cosmic-settings-daemon`, which sets the GTK theme named like the COSMIC theme and switches it with
+  the light/dark mode. With the stock daemon, set the GTK theme to Mineral-Glass-Dark or -Light yourself.
+- **Plasma**: choose **System Settings → Colors & Themes → Global Theme → Mineral Glass Dark** (or Light). That
+  sets the Mineral Glass Centered window decoration, the Kvantum widget style (install `kvantum`), the icons,
+  the cursor, the Plasma style and the wallpaper. The **Mineral Glass Plasma follower** (started at login)
+  keeps Kvantum and the GTK theme on the matching Dark or Light theme.
+- **See-through GTK windows**: GTK3 app windows are glass, 100% see-through in Dark and 25% in Light by default.
+  Change it with **Mineral Glass Transparency** in the app menu, or `mineral-glass-transparency --dark 80
+  --light 10` (0 is solid, 100 is clear; `--reset` restores the defaults). Apps opened afterwards use the new
+  values.
+
+The icon sets cover the standard icon names plus redrawn app icons (Lucide glyphs on glass tiles), with the Assle
+shape as the start button. Apps without a Mineral Glass icon fall back to the base set, then to hicolor and Breeze.
 
 ## Set up the cursor and launcher
 

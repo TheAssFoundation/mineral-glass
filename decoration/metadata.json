@@ -4,7 +4,7 @@
         "Id": "org.mineralglass.centered",
         "Name": "Mineral Glass Centered",
         "Description": "Shadowless title bar with balanced button margins",
-        "Version": "0.4.7",
+        "Version": "0.5.0",
         "License": "GPL-2.0-or-later"
     }
 }

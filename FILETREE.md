@@ -8,7 +8,29 @@ mineralGL/
 │   ├── inspect              Run the staged KCM with a temporary home and session bus
 │   ├── preview              Capture private Wayland KWin and Qt Quick comparisons
 │   ├── Widget.qml           Textured wallpaper and glass text fixture
-│   └── probe.py             Check the current Liquid shader against Qt-packed values
+│   ├── probe.py             Check the current Liquid shader against Qt-packed values
+│   └── cosmic/
+│       ├── theme-test.sh    Private nested COSMIC (and nested Plasma) run of an extracted package, overlaid on /usr
+│       └── eiclick.c        libei pointer, button and wheel for a nested cosmic-comp on a private bus
+├── themes/                  Mineral Glass Dark and Light: data built by tools/import.py, installed by CMakeLists.txt
+│   ├── CMakeLists.txt       Install rules (GTK, icons, Plasma, Kvantum, wallpaper, COSMIC bundles, tools)
+│   ├── import-report.json   File counts of the last import
+│   ├── gtk/                 Mineral-Glass-Dark/-Light GTK 2/3/4 themes and MODIFICATIONS.md
+│   ├── icons/               Mineral-Glass-Icons-Dark/-Light and their hidden base sets
+│   ├── plasma/              Global themes org.mineralglass.dark/.light and Plasma styles
+│   ├── color-schemes/       MineralGlassDark/Light.colors
+│   ├── Kvantum/             MineralGlass and MineralGlassDark Kvantum themes
+│   ├── wallpapers/          Mineral-Glass-Exuma (NASA, public domain), day and night
+│   ├── cosmic/              spec-dark/light.json and the baked COSMIC theme bundles
+│   ├── mineral-glass-plasma-follow.desktop.in  Plasma autostart for the follower
+│   ├── mineral-glass-transparency.desktop      App menu entry for the transparency window
+│   └── tools/
+│       ├── import.py        One-time maintainer import from the owner's MacTahoe copies (renames, strips, redraws)
+│       ├── glass_icons.py   Glass tile app icons with Lucide glyphs
+│       ├── trace_mask.py    Trace the Assle mark into a symbolic SVG
+│       ├── titlebuttons.py  GTK title bar buttons matching Mineral Glass Centered
+│       ├── plasma-follow.py Keep Kvantum and GTK on the matching Mineral Glass theme in Plasma
+│       └── transparency.py  mineral-glass-transparency: GTK3 window glass per mode
 ├── docs/kite-mouse.png       Mouse tab with rotation disabled
 ├── docs/kite-hold.png        Private KWin settling and holding comparison
 ├── decoration/metadata.json     Optional KWin decoration identity
@@ -19,7 +41,7 @@ mineralGL/
 ├── NOTICE.md                Upstream sources and revisions
 ├── KEYS.asc                 Public OpenPGP certificate for signed release tags
 ├── LICENSE                  GNU GPL v3
-├── licenses/                GPL-2.0 for imported KWin code, AGPL-3.0 for Mineral Glass's own files
+├── licenses/                GPL-2.0 (imported KWin code), AGPL-3.0, MIT (MacTahoe GTK), ISC (Lucide), MacTahoe Liquid KDE notice
 ├── SESSION.md               Development and validation notes
 ├── FILETREE.md              This file
 ├── build/0.4.3-1/preflight/ Archive-based build checks (ignored by Git)
@@ -41,7 +63,7 @@ mineralGL/
 │   └── receipt.json         Source, package, signature, Vulkan and publication checks
 ├── install.sh               Installer and updater (curl one-liner, daily timer off by default, tray shortcut)
 ├── package-mesh.sh          Export this commit and build the Arch test package
-├── packaging/               PKGBUILD template and widget and cursor checks
+├── packaging/               PKGBUILD template, widget and cursor checks (check-mesh.py, check-cursor-edges.py)
 ├── cursor/                  MineralCursorGL (MineralKiteMesh on disk)
 │   ├── CMakeLists.txt       Build cursors; separately install KiteEffect and KiteSync
 │   ├── main.cpp             KWin direction, bank, idle glint, heading retention and Shake Cursor
