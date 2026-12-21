@@ -372,6 +372,13 @@ Mineral Glass stands on other people's work. Thank you to:
   [liquidglass-kde-widgets](https://github.com/jaxparrow07/liquidglass-kde-widgets),
   the source of Glass Text Clock and the other glass widgets. The Photos widget includes work by
   **RoxasYTB**.
+- **vinceliuice** and the WhiteSur developers for
+  [MacTahoe-gtk-theme](https://github.com/vinceliuice/MacTahoe-gtk-theme) (MIT) and
+  [MacTahoe-icon-theme](https://github.com/vinceliuice/MacTahoe-icon-theme) (GPL-3.0), which the Mineral Glass Dark
+  and Light GTK themes and icon sets are built from, by way of Lester Cordero Murillo's Liquid KDE edition.
+- **Lucide** contributors for the [Lucide](https://lucide.dev) glyphs (ISC) on the new Mineral Glass app icons.
+- **NASA Johnson Space Center** (Earth Science and Remote Sensing Unit) for the Great Exuma photograph used as the
+  Mineral Glass wallpaper (public domain).
 - **EliverLara** for [Tahoe Launcher](https://github.com/EliverLara/TahoeLauncher).
   The only customization is the Assle™ default icon. The launcher keeps its
   original authors, translations and licenses.

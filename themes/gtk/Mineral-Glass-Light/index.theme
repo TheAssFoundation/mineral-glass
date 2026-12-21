@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Mineral-Glass-Light
+Comment=Mineral Glass light GTK theme
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Mineral-Glass-Light
+IconTheme=Mineral-Glass-Icons-Light
+CursorTheme=MineralKiteMesh
+ButtonLayout=close,minimize,maximize:menu

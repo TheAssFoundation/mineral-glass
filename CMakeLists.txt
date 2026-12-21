@@ -22,6 +22,7 @@ option(GLASS_WAYLAND "Build the KWin Wayland effect if available." ON)
 option(GLASS_X11 "Build the KWin X11 effect if available." ON)
 option(MINERALGL_PACKAGE_MANAGED "Leave updates to the package manager." OFF)
 option(MINERALGL_MESH_CURSOR "Build the Mineral Kite Wayland pointer effect and cursor theme." OFF)
+option(MINERALGL_THEMES "Install the Mineral Glass Dark and Light themes (GTK, icons, Plasma, Kvantum, COSMIC)." ON)
 
 include(FeatureSummary)
 include(KDEInstallDirs)
@@ -164,7 +165,11 @@ if(MINERALGL_MESH_CURSOR)
     endif()
     add_subdirectory(cursor)
 endif()
-install(FILES LICENSE NOTICE.md licenses/GPL-2.0.txt licenses/AGPL-3.0.txt
+if(MINERALGL_THEMES)
+    add_subdirectory(themes)
+endif()
+install(FILES LICENSE NOTICE.md licenses/GPL-2.0.txt licenses/AGPL-3.0.txt licenses/MIT-MacTahoe-gtk.txt
+    licenses/ISC-Lucide.txt licenses/NOTICE-macos-tahoe-liquid-kde.txt
     DESTINATION "${KDE_INSTALL_DATADIR}/licenses/mineralGL")
 
 feature_summary(WHAT ALL FATAL_ON_MISSING_REQUIRED_PACKAGES)

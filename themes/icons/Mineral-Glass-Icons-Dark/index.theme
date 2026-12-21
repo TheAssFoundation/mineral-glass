@@ -1,0 +1,20 @@
+[Icon Theme]
+Name=Mineral-Glass-Icons-Dark
+Comment=Mineral Glass icons for dark themes
+Inherits=Mineral-Glass-Icons-Base-Dark,hicolor,breeze
+FollowsColorScheme=true
+Directories=apps/256,symbolic
+
+[apps/256]
+Size=256
+Type=Scalable
+MinSize=32
+MaxSize=512
+Context=Applications
+
+[symbolic]
+Size=16
+Type=Scalable
+MinSize=8
+MaxSize=512
+Context=Devices

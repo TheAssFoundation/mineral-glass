@@ -1,0 +1,26 @@
+{
+  "icon_theme": "Mineral-Glass-Icons-Dark",
+  "cursor_theme": "MineralKiteMesh",
+  "frosted": "High",
+  "frosted_windows": true,
+  "frosted_system_interface": true,
+  "frosted_panel": true,
+  "frosted_applets": true,
+  "frosted_maximized_apps": false,
+  "gaps": [
+    0,
+    8
+  ],
+  "active_hint": 2,
+  "alpha_map": "(    extremely_low: 0.845,    extremely_low_2: 0.82192,    very_low: 0.79885,    very_low_2: 0.77576,    low: 0.75269,    low_2: 0.72961,    medium: 0.70654,    medium_2: 0.68346,    high: 0.66038,    high_2: 0.63731,    very_high: 0.60523,    very_high_2: 0.59115,    extremely_high: 0.56808,    extremely_high_2: 0.545,)",
+  "accent": "#007AFF",
+  "version": "1.0.0",
+  "slug": "mineral-glass-dark",
+  "name": "Mineral Glass Dark",
+  "mode": "dark",
+  "bg": "#2A2A2AFF",
+  "primary": "#333333FF",
+  "secondary": "#3D3D3DFF",
+  "text_tint": "#DEDEDE",
+  "wallpaper": "/usr/share/wallpapers/Mineral-Glass-Exuma/contents/images_dark/4928x3280.jpg"
+}

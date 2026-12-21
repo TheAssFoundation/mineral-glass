@@ -3,7 +3,7 @@
 pkgname=mineral-glass-mesh-git
 pkgver=@VERSION@
 pkgrel=1
-pkgdesc='Mineral Glass for Plasma Wayland with MineralCursorGL, glass widgets and Tahoe Launcher'
+pkgdesc='Mineral Glass for Plasma Wayland and COSMIC: cursor, glass widgets, Tahoe Launcher and the Mineral Glass Dark/Light themes'
 arch=('x86_64')
 url='https://github.com/TheAssFoundation/mineral-glass'
 license=('GPL-3.0-only' 'AGPL-3.0-or-later' 'GPL-2.0-or-later' 'MIT' 'ISC')
@@ -15,6 +15,8 @@ depends=('kwin>=6.8' 'kdecoration' 'plasma-workspace' 'libplasma' 'breeze'
          'knotifications' 'kwidgetsaddons' 'kwindowsystem' 'libepoxy' 'libxcb'
          'libx11' 'libglvnd' 'glibc' 'gcc-libs' 'python' 'python-pillow' 'python-pyqt6'
          'mesa' 'vulkan-icd-loader' 'qt6-5compat' 'kiconthemes' 'ksvg' 'hicolor-icon-theme')
+optdepends=('kvantum: Mineral Glass widget style on Plasma'
+            'cosmic-settings: pick Mineral Glass Dark/Light under Appearance on COSMIC')
 makedepends=('cmake' 'extra-cmake-modules' 'ninja' 'qt6-shadertools' 'qt6-tools'
              'vulkan-headers' 'libdrm' 'wayland'
              'kconfigwidgets' 'kcrash' 'kglobalaccel' 'kguiaddons' 'kio' 'kservice')
@@ -33,6 +35,7 @@ build() {
 
 check() {
     python mineral-glass/packaging/check-mesh.py mineral-glass build/cursor/@GEM@
+    python mineral-glass/packaging/check-cursor-edges.py build/cursor/@GEM@/MineralKiteMesh
 }
 
 package() {
@@ -51,6 +54,22 @@ package() {
     test -s "$data/plasma/plasmoids/com.jaxparrow07.macoswidgets.clock-glass-text/contents/ui/main.qml"
     test -s "$data/plasma/plasmoids/TahoeLauncher/contents/ui/main.qml"
     test -s "$data/icons/hicolor/256x256/apps/assle.png"
+    local mode
+    for mode in Dark Light; do
+        test -s "$data/themes/Mineral-Glass-$mode/gtk-4.0/gtk.css"
+        test -s "$data/themes/Mineral-Glass-$mode/gtk-3.0/gtk.css"
+        test -s "$data/icons/Mineral-Glass-Icons-$mode/index.theme"
+        test -s "$data/plasma/desktoptheme/Mineral-Glass-$mode/metadata.json"
+        test -s "$data/color-schemes/MineralGlass$mode.colors"
+        test -s "$data/cosmic/com.system76.CosmicThemeBundle.mineral-glass-${mode,,}.Theme/v2/base"
+    done
+    test -s "$data/plasma/look-and-feel/org.mineralglass.dark/metadata.json"
+    test -s "$data/plasma/look-and-feel/org.mineralglass.light/metadata.json"
+    test -s "$data/Kvantum/MineralGlass/MineralGlass.kvconfig"
+    test -s "$data/Kvantum/MineralGlassDark/MineralGlassDark.kvconfig"
+    test -s "$data/wallpapers/Mineral-Glass-Exuma/metadata.json"
+    test -x "$pkgdir/usr/lib/mineral-glass-kvantum-follow"
+    test -s "$pkgdir/etc/xdg/autostart/mineral-glass-kvantum-follow.desktop"
     for applet in mineral-glass/widgets/applets/* mineral-glass/widgets/local.liquidsystemload mineral-glass/widgets/org.mineralgl.settings; do
         test -s "$data/plasma/plasmoids/${applet##*/}/metadata.json"
     done

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Mineral Glass Kvantum follower
+Comment=Keeps Kvantum on the Mineral Glass theme that matches the Plasma global theme
+Exec=@KDE_INSTALL_FULL_LIBEXECDIR@/mineral-glass-kvantum-follow
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=1

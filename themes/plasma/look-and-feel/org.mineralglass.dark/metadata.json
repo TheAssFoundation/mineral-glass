@@ -1,0 +1,23 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "The Ass Foundation"
+            },
+            {
+                "Name": "Lester Cordero Murillo (original MacTahoe Liquid KDE)"
+            }
+        ],
+        "Category": "Global Themes (Plasma 6)",
+        "Description": "Mineral Glass dark: colours, Plasma style, Kvantum widgets, Mineral Glass Centered decoration, icons and MineralKiteMesh cursor",
+        "EnabledByDefault": true,
+        "Id": "org.mineralglass.dark",
+        "License": "GPL-3.0",
+        "Name": "Mineral Glass Dark",
+        "Website": "https://github.com/TheAssFoundation/mineral-glass"
+    },
+    "X-KDE-fallbackPackage": "org.kde.breezedark.desktop",
+    "X-Plasma-APIVersion": "2",
+    "X-Plasma-MainScript": "defaults"
+}

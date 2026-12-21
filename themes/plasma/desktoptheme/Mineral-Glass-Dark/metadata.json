@@ -1,0 +1,21 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "The Ass Foundation"
+            },
+            {
+                "Name": "Lester Cordero Murillo (original MacTahoe Liquid KDE)"
+            }
+        ],
+        "Category": "Plasma 6.0 theme",
+        "Description": "Mineral Glass dark Plasma style",
+        "EnabledByDefault": true,
+        "Id": "Mineral-Glass-Dark",
+        "License": "GPL-3.0",
+        "Name": "Mineral Glass Dark",
+        "Version": "6.2.0",
+        "Website": "https://github.com/TheAssFoundation/mineral-glass"
+    },
+    "X-Plasma-API": "5.0"
+}
