@@ -1,0 +1,4 @@
+[Icon Theme]
+Name=MineralCursorGL
+Comment=Sapphire faceted cursors with optional KWin tilt
+Inherits=breeze_cursors
