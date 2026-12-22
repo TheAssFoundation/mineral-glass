@@ -1,3 +1,4 @@
 /build/
 __pycache__/
 dist-local/
+validation/cosmic/OUT/
