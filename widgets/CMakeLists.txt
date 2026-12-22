@@ -45,6 +45,7 @@ install(FILES "${qml_output}/qmldir" "${qml_output}/mineralglwidgets.qmltypes"
 install(DIRECTORY applets/ DESTINATION "${KDE_INSTALL_DATADIR}/plasma/plasmoids" COMPONENT Widgets)
 # Tahoe Launcher's panel button and Plasma's widget list use the same icon.
 install(FILES applets/TahoeLauncher/contents/ui/icons/assle.png
+    applets/TahoeLauncher/contents/ui/icons/assle-dark.png
     DESTINATION "${KDE_INSTALL_ICONDIR}/hicolor/256x256/apps" COMPONENT Widgets)
 install(DIRECTORY local.liquidsystemload org.mineralgl.settings
     DESTINATION "${KDE_INSTALL_DATADIR}/plasma/plasmoids" COMPONENT Widgets)
